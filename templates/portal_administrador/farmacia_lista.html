@@ -1,0 +1,502 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-11">
+        <!-- Encabezado -->
+        <div class="page-header mb-4">
+            <div>
+                <h2 class="mb-2">💊 Farmacia – Catálogo de medicamentos</h2>
+                <p class="text-muted mb-0">Gestión de inventario y stock</p>
+            </div>
+            <a href="{{ url_for('farmacia_bp.farmacia_nuevo') }}" class="btn btn-custom btn-lg">
+                ➕ Registrar medicamento
+            </a>
+        </div>
+
+        <!-- ALERTA DE STOCK BAJO -->
+        {% if bajo_stock %}
+        <div class="alert alert-warning mb-4" style="border-radius: 12px; border: 2px solid #fbbf24; background-color: #fef3c7;">
+            <div class="d-flex align-items-start gap-2">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <div style="flex: 1;">
+                    <strong style="color: #92400e;">¡Atención! Stock bajo detectado</strong>
+                    <p class="mb-2 mt-1" style="color: #92400e;">Los siguientes medicamentos tienen menos de 10 piezas:</p>
+                    <ul class="mb-0" style="color: #92400e;">
+                        {% for m in bajo_stock %}
+                            <li><strong>{{ m.nombre }}</strong> ({{ m.presentacion }}) – <span class="badge-stock-low">{{ m.stock }} piezas</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- REPORTE DE MEDICAMENTOS USADOS -->
+        {% if usos %}
+        <div class="modern-card mb-4">
+            <div class="modern-card-header">
+                <h5 class="mb-0">📊 Resumen de medicamentos utilizados</h5>
+            </div>
+            <div class="modern-card-body-padded">
+                <p class="text-muted mb-3">
+                    <em>💡 La cantidad usada se calcula como: stock inicial - stock actual</em>
+                </p>
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>💊 Medicamento</th>
+                                <th>📦 Presentación</th>
+                                <th>📈 Stock inicial</th>
+                                <th>📊 Stock actual</th>
+                                <th>📉 Usado (piezas)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in usos %}
+                                {% set m = item.med %}
+                                <tr>
+                                    <td><strong>{{ m.nombre }}</strong></td>
+                                    <td>{{ m.presentacion }}</td>
+                                    <td><span class="badge-info">{{ item.stock_inicial }}</span></td>
+                                    <td><span class="badge-info">{{ item.stock_actual }}</span></td>
+                                    <td><span class="badge-usado">{{ item.usados }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- BUSCADOR -->
+        <div class="search-card mb-4">
+            <form method="get" class="search-form">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text"
+                           name="q"
+                           class="search-input"
+                           placeholder="Buscar por nombre o presentación..."
+                           value="{{ q or '' }}">
+                </div>
+                <button type="submit" class="btn btn-custom">
+                    Buscar
+                </button>
+                <a href="{{ url_for('farmacia_bp.farmacia_lista') }}"
+                   class="btn btn-outline-secondary">
+                    🔄 Limpiar
+                </a>
+            </form>
+        </div>
+
+        <!-- LISTA DE MEDICAMENTOS -->
+        <div class="modern-card">
+            <div class="modern-card-body">
+                {% if medicamentos %}
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>💊 Nombre</th>
+                                    <th>📦 Presentación</th>
+                                    <th style="width: 150px;">📊 Stock (piezas)</th>
+                                    <th style="width: 200px;">⚙️ Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for m in medicamentos %}
+                                {% set stock_val = m.stock or 0 %}
+                                <tr class="{% if stock_val < 10 %}row-warning{% endif %}">
+                                    <td>
+                                        <strong>{{ m.nombre }}</strong>
+                                        {% if stock_val < 10 %}
+                                            <span class="badge-alert ms-2">⚠️ Stock bajo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ m.presentacion }}</td>
+                                    <td>
+                                        {% if stock_val < 10 %}
+                                            <span class="badge-stock-critical">{{ stock_val }}</span>
+                                        {% elif stock_val < 30 %}
+                                            <span class="badge-stock-warning">{{ stock_val }}</span>
+                                        {% else %}
+                                            <span class="badge-stock-ok">{{ stock_val }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('farmacia_bp.farmacia_editar', medicamento_id=m.id) }}"
+                                           class="btn-action btn-action-edit">
+                                            ✏️ Editar
+                                        </a>
+                                        <a href="{{ url_for('farmacia_bp.farmacia_eliminar', medicamento_id=m.id) }}"
+                                           class="btn-action btn-action-delete">
+                                            🗑️ Eliminar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💊</div>
+                        <p class="empty-state-text">
+                            No hay medicamentos registrados en la farmacia
+                        </p>
+                        <a href="{{ url_for('farmacia_bp.farmacia_nuevo') }}" class="btn btn-custom mt-3">
+                            ➕ Registrar primer medicamento
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Botón de volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_bp.panel') }}" 
+               class="btn btn-secondary btn-lg" 
+               style="border-radius: 12px; padding: 0.75rem 2rem; background-color: #6b7280; border: none;">
+                ← Volver al panel
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Encabezado de página */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 2px solid #c7d2fe;
+    }
+
+    .page-header h2 {
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+    }
+
+    /* Tarjeta de búsqueda */
+    .search-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-form {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .search-input-wrapper {
+        flex: 1;
+        position: relative;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.25rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+    }
+
+    /* Tarjeta moderna */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .modern-card-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        background: #f8fafc;
+    }
+
+    .modern-card-header h5 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .modern-card-body {
+        padding: 0;
+    }
+
+    .modern-card-body-padded {
+        padding: 1.5rem;
+    }
+
+    /* Tabla moderna */
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .modern-table thead {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .modern-table th {
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.813rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .modern-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+    .modern-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .modern-table tbody tr.row-warning {
+        background: #fef3c7;
+    }
+
+    .modern-table tbody tr.row-warning:hover {
+        background: #fde68a;
+    }
+
+    .modern-table td {
+        padding: 1rem;
+        color: #475569;
+        vertical-align: middle;
+    }
+
+    /* Badges de stock */
+    .badge-stock-low {
+        display: inline-block;
+        padding: 0.25rem 0.625rem;
+        border-radius: 6px;
+        background: #fca5a5;
+        color: #7f1d1d;
+        font-size: 0.813rem;
+        font-weight: 700;
+    }
+
+    .badge-stock-critical {
+        display: inline-block;
+        padding: 0.4rem 0.875rem;
+        border-radius: 8px;
+        background: #fca5a5;
+        color: #7f1d1d;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .badge-stock-warning {
+        display: inline-block;
+        padding: 0.4rem 0.875rem;
+        border-radius: 8px;
+        background: #fed7aa;
+        color: #9a3412;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .badge-stock-ok {
+        display: inline-block;
+        padding: 0.4rem 0.875rem;
+        border-radius: 8px;
+        background: #d1fae5;
+        color: #065f46;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .badge-alert {
+        display: inline-block;
+        padding: 0.25rem 0.625rem;
+        border-radius: 6px;
+        background: #fbbf24;
+        color: #78350f;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-info {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    .badge-usado {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #fecaca;
+        color: #991b1b;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    /* Botones de acción */
+    .btn-action {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.813rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: 2px solid;
+        margin-right: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .btn-action-edit {
+        background: white;
+        color: #667eea;
+        border-color: #667eea;
+    }
+
+    .btn-action-edit:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-action-delete {
+        background: white;
+        color: #dc2626;
+        border-color: #dc2626;
+    }
+
+    .btn-action-delete:hover {
+        background: #dc2626;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Estado vacío */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1.125rem;
+        margin-bottom: 0;
+    }
+
+    /* Botón custom */
+    .btn-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-outline-secondary {
+        border: 2px solid #e2e8f0;
+        color: #64748b;
+        background: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        color: #475569;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .page-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-form .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .btn-action {
+            display: block;
+            margin-bottom: 0.25rem;
+            margin-right: 0;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

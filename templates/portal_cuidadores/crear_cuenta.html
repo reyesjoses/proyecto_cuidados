@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Crear cuenta de cuidador</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post">
+    <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre completo*</label>
+        <input type="text" class="form-control" id="nombre" name="nombre" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="direccion" class="form-label">Dirección</label>
+        <input type="text" class="form-control" id="direccion" name="direccion">
+    </div>
+
+    <div class="mb-3">
+        <label for="telefono" class="form-label">Teléfono</label>
+        <input type="tel" class="form-control" id="telefono" name="telefono">
+    </div>
+
+    <div class="mb-3">
+        <label for="correo" class="form-label">Correo electrónico</label>
+        <input type="email" class="form-control" id="correo" name="correo">
+    </div>
+
+    <hr>
+
+    <div class="mb-3">
+        <label for="usuario" class="form-label">Nombre de usuario*</label>
+        <input type="text" class="form-control" id="usuario" name="usuario" required>
+        <div class="form-text">Mínimo 8 caracteres, solo letras y números.</div>
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Contraseña*</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+        <div class="form-text">Mínimo 8 caracteres.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Crear cuenta</button>
+</form>
+{% endblock %}

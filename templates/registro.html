@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-10">
+        <div class="welcome-card text-center mb-5">
+            <h2 class="mb-3">Registro de usuario</h2>
+            <p class="lead mb-0" style="color: #718096;">
+                Aquí puedes iniciar el proceso de registro según tu rol.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Adulto responsable -->
+            <div class="col-md-6">
+                <div class="welcome-card h-100 role-card">
+                    <div class="text-center mb-4">
+                        <div class="role-icon mb-3">
+                            👨‍👩‍👧
+                        </div>
+                        <h4 style="color: #667eea; font-weight: 700;">Adulto responsable</h4>
+                    </div>
+                    
+                    <p style="color: #4a5568; line-height: 1.7; margin-bottom: 2rem;">
+                        Si eres el familiar o tutor responsable de un paciente que
+                        ingresará a la clínica, puedes crear tu cuenta aquí.
+                        Primero agendarás una cita y después registrarás tus datos
+                        y los de tu familiar.
+                    </p>
+                    
+                    <div class="d-grid">
+                        <a href="{{ url_for('responsable_bp.cita') }}" class="btn btn-custom btn-lg">
+                            ✨ Comenzar registro
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuidador -->
+            <div class="col-md-6">
+                <div class="welcome-card h-100 role-card">
+                    <div class="text-center mb-4">
+                        <div class="role-icon mb-3">
+                            💙
+                        </div>
+                        <h4 style="color: #667eea; font-weight: 700;">Soy cuidador</h4>
+                    </div>
+                    
+                    <p style="color: #4a5568; line-height: 1.7; margin-bottom: 1.5rem;">
+                        Si la clínica ya registró tus datos como cuidador, puedes
+                        crear aquí tu usuario y contraseña para acceder al sistema.
+                    </p>
+                    
+                    <div class="d-grid mb-3">
+                        <a href="{{ url_for('cuidadores_bp.crear_cuenta') }}" class="btn btn-outline-custom btn-lg">
+                            🔐 Crear mi cuenta de cuidador
+                        </a>
+                    </div>
+                    
+                    <div class="alert alert-info-custom">
+                        <small style="color: #4a5568;">
+                            💡 <strong>Nota:</strong> Si al intentar crear tu cuenta aparece que tu correo no existe,
+                            pide al administrador que primero te registre como cuidador.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <div class="info-box">
+                <p class="mb-0" style="color: #718096;">
+                    🔒 Las cuentas de <strong style="color: #667eea;">Administrador</strong> se gestionan directamente
+                    dentro de la clínica.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Iconos de rol */
+    .role-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 10px rgba(102, 126, 234, 0.2));
+    }
+
+    /* Cards de rol con hover */
+    .role-card {
+        transition: all 0.3s ease;
+        cursor: default;
+    }
+
+    .role-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    /* Alert personalizado */
+    .alert-info-custom {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border: 2px solid rgba(102, 126, 234, 0.2);
+        border-radius: 12px;
+        padding: 1rem;
+        margin: 0;
+    }
+
+    /* Caja de información */
+    .info-box {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(102, 126, 234, 0.2);
+        border-radius: 15px;
+        padding: 1.5rem;
+        display: inline-block;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Espaciado responsive */
+    @media (max-width: 768px) {
+        .role-icon {
+            font-size: 3rem;
+        }
+    }
+</style>
+{% endblock %}

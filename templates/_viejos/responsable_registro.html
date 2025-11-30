@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Crear cuenta de Adulto responsable</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post">
+    <h4>Datos del adulto responsable</h4>
+    <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre completo</label>
+        <input type="text" class="form-control" id="nombre" name="nombre" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="correo" class="form-label">Correo electrónico</label>
+        <input type="email" class="form-control" id="correo" name="correo" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="telefono" class="form-label">Teléfono</label>
+        <input type="tel" class="form-control" id="telefono" name="telefono">
+    </div>
+
+    <div class="mb-3">
+        <label for="usuario" class="form-label">Nombre de usuario</label>
+        <input type="text" class="form-control" id="usuario" name="usuario" required>
+        <div class="form-text">
+            Debe tener al menos 8 caracteres, solo letras y números.
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Contraseña</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+        <div class="form-text">
+            Recomendado: al menos 8 caracteres.
+        </div>
+    </div>
+
+    <hr>
+
+    <h4>Datos del familiar / paciente</h4>
+    <div class="mb-3">
+        <label for="nombre_familiar" class="form-label">Nombre del familiar/paciente</label>
+        <input type="text" class="form-control" id="nombre_familiar"
+               name="nombre_familiar" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="relacion" class="form-label">Relación</label>
+        <input type="text" class="form-control" id="relacion"
+               name="relacion" placeholder="Ej. madre, padre, abuelo, etc." required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Crear cuenta</button>
+</form>
+{% endblock %}

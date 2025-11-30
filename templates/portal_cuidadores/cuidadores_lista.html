@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Gestionar cuidadores</h2>
+
+<a href="{{ url_for('admin_bp.cuidadores_nuevo') }}" class="btn btn-success mb-3">
+    Registrar nuevo cuidador
+</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for c in cuidadores %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.username }}</td>
+            <td>{{ c.correo }}</td>
+            <td>{{ c.telefono }}</td>
+            <td>
+                <a href="{{ url_for('admin_bp.cuidadores_editar', cuidador_id=c.id) }}"
+                   class="btn btn-sm btn-warning">Editar</a>
+                <a href="{{ url_for('admin_bp.cuidadores_eliminar', cuidador_id=c.id) }}"
+                   class="btn btn-sm btn-danger">Eliminar</a>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="6" class="text-center">
+                No hay cuidadores registrados.
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

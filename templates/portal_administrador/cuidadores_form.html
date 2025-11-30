@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="welcome-card">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">
+                        {% if modo == 'editar' %}✏️{% else %}👤{% endif %}
+                    </span>
+                </div>
+                <h2 class="mb-3">
+                    {% if modo == 'editar' %}
+                        Editar cuidador
+                    {% else %}
+                        Registrar cuidador
+                    {% endif %}
+                </h2>
+                <p class="text-muted">
+                    {% if modo == 'editar' %}
+                        Actualiza la información del cuidador
+                    {% else %}
+                        Agrega un nuevo cuidador al equipo
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Alerta de error -->
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <!-- Formulario -->
+            <form method="post">
+                <!-- Nombre completo -->
+                <div class="mb-4">
+                    <label for="nombre" class="form-label fw-semibold">👤 Nombre completo*</label>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="nombre"
+                           name="nombre"
+                           style="text-transform: uppercase;"
+                           placeholder="Ej: MARÍA GONZÁLEZ PÉREZ"
+                           value="{{ cuidador.nombre if cuidador else '' }}"
+                           required>
+                </div>
+
+                <!-- Correo electrónico -->
+                <div class="mb-4">
+                    <label for="correo" class="form-label fw-semibold">📧 Correo electrónico*</label>
+                    <input type="email"
+                           class="form-control form-control-lg"
+                           id="correo"
+                           name="correo"
+                           placeholder="ejemplo@correo.com"
+                           value="{{ cuidador.correo if cuidador else '' }}"
+                           required>
+                    <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                        💡 Este correo será usado para que el cuidador active su cuenta
+                    </div>
+                </div>
+
+                <!-- Teléfono -->
+                <div class="mb-4">
+                    <label for="telefono" class="form-label fw-semibold">📱 Teléfono</label>
+                    <input type="tel"
+                           class="form-control form-control-lg"
+                           id="telefono"
+                           name="telefono"
+                           placeholder="Ej: 5512345678"
+                           value="{{ cuidador.telefono if cuidador else '' }}">
+                </div>
+
+                <!-- Dirección -->
+                <div class="mb-4">
+                    <label for="direccion" class="form-label fw-semibold">📍 Dirección</label>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="direccion"
+                           name="direccion"
+                           style="text-transform: uppercase;"
+                           placeholder="Ej: CALLE 123, COLONIA CENTRO"
+                           value="{{ cuidador.direccion if cuidador else '' }}">
+                </div>
+
+                <!-- Formación -->
+                <div class="mb-4">
+                    <label for="formacion" class="form-label fw-semibold">🎓 Formación / Estudios</label>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="formacion"
+                           name="formacion"
+                           style="text-transform: uppercase;"
+                           placeholder="Ej: ENFERMERÍA, GERONTOLOGÍA"
+                           value="{{ cuidador.formacion if cuidador and cuidador.formacion else '' }}">
+                    <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                        📚 Especifica títulos, certificaciones o experiencia relevante
+                    </div>
+                </div>
+
+                <!-- Turno -->
+                <div class="mb-4">
+                    <label for="turno" class="form-label fw-semibold">🕐 Turno*</label>
+                    <select id="turno" 
+                            name="turno" 
+                            class="form-select form-control-lg" 
+                            required>
+                        <option value="">-- Selecciona un turno --</option>
+                        <option value="MATUTINO"
+                            {% if cuidador and cuidador.turno == 'MATUTINO' %}selected{% endif %}>
+                            ☀️ MATUTINO
+                        </option>
+                        <option value="VESPERTINO"
+                            {% if cuidador and cuidador.turno == 'VESPERTINO' %}selected{% endif %}>
+                            🌤️ VESPERTINO
+                        </option>
+                        <option value="NOCTURNO"
+                            {% if cuidador and cuidador.turno == 'NOCTURNO' %}selected{% endif %}>
+                            🌙 NOCTURNO
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        {% if modo == 'editar' %}💾 Guardar cambios{% else %}➕ Registrar cuidador{% endif %}
+                    </button>
+                    <a href="{{ url_for('admin_bp.cuidadores_lista') }}"
+                       class="btn btn-secondary btn-lg"
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <!-- Info adicional -->
+            <div class="info-box mt-4">
+                <div class="info-box-header">
+                    💡 Información importante
+                </div>
+                <ul class="info-box-list">
+                    <li>El cuidador recibirá un correo para activar su cuenta</li>
+                    <li>Los campos marcados con * son obligatorios</li>
+                    <li>El nombre y dirección se guardarán en mayúsculas</li>
+                    <li>El turno puede modificarse posteriormente según necesidades</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos del formulario */
+    .form-control,
+    .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Inputs en mayúsculas */
+    input[style*="text-transform: uppercase"] {
+        font-weight: 500;
+    }
+
+    /* Select personalizado */
+    .form-select {
+        cursor: pointer;
+        background-color: white;
+    }
+
+    .form-select option {
+        padding: 0.5rem;
+    }
+
+    /* Alerta */
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    /* Info box */
+    .info-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #bae6fd;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .info-box-header {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        color: white;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .info-box-list {
+        padding: 1rem 1rem 1rem 2rem;
+        margin: 0;
+        color: #0c4a6e;
+        font-size: 0.875rem;
+    }
+
+    .info-box-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .info-box-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Botón secundario hover */
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Form text mejorado */
+    .form-text {
+        display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .info-box-list {
+            padding-left: 1.5rem;
+            font-size: 0.8rem;
+        }
+
+        .form-control,
+        .form-select {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}

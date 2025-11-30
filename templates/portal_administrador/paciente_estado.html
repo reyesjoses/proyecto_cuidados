@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-9">
+        <!-- Encabezado -->
+        <div class="text-center mb-4">
+            <h2 class="mb-2">📊 Estado del paciente</h2>
+            <p class="text-muted">Vista de administrador</p>
+        </div>
+
+        <!-- Información del paciente -->
+        <div class="patient-info-card mb-4">
+            <div class="patient-info-header">
+                <span class="patient-avatar">👤</span>
+                <div>
+                    <h4 class="mb-1">{{ paciente.nombre }} {{ paciente.apellidos }}</h4>
+                    <p class="text-muted mb-0">Información del paciente</p>
+                </div>
+            </div>
+            <div class="patient-info-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">🎂 Edad</span>
+                            <span class="info-value">{{ paciente.edad }} años</span>
+                        </div>
+                    </div>
+                    {% if paciente.sexo %}
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">⚧ Sexo</span>
+                            <span class="info-value">{{ paciente.sexo }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if paciente.responsable %}
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">👨‍👩‍👧 Responsable</span>
+                            <span class="info-value">{{ paciente.responsable.nombre }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if paciente.enfermedades %}
+                <div class="mt-3 pt-3" style="border-top: 2px solid #f1f5f9;">
+                    <div class="info-item">
+                        <span class="info-label">🏥 Enfermedades / Antecedentes</span>
+                        <p class="info-value mb-0">{{ paciente.enfermedades }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Estado general actual -->
+        {% if estado %}
+        <div class="modern-card mb-4">
+            <div class="modern-card-header">
+                <h5 class="mb-0">💚 Estado general actual</h5>
+                <span class="badge-date">{{ estado.fecha_actualizacion }}</span>
+            </div>
+            <div class="modern-card-body-padded">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="status-box status-box-health">
+                            <div class="status-icon">🩺</div>
+                            <div>
+                                <div class="status-label">Salud general</div>
+                                <div class="status-value">{{ estado.salud_general or 'Sin dato' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="status-box status-box-emotion">
+                            <div class="status-icon">😊</div>
+                            <div>
+                                <div class="status-label">Estado emocional</div>
+                                <div class="status-value">{{ estado.estado_emocional or 'Sin dato' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if estado.descripcion_salud or estado.descripcion_emocional %}
+                <div class="details-section">
+                    {% if estado.descripcion_salud %}
+                    <div class="detail-item">
+                        <div class="detail-header">
+                            <span class="detail-icon">🏥</span>
+                            <strong>Detalles de salud</strong>
+                        </div>
+                        <p class="detail-content">{{ estado.descripcion_salud }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if estado.descripcion_emocional %}
+                    <div class="detail-item">
+                        <div class="detail-header">
+                            <span class="detail-icon">💭</span>
+                            <strong>Detalles emocionales</strong>
+                        </div>
+                        <p class="detail-content">{{ estado.descripcion_emocional }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="modern-card mb-4">
+            <div class="modern-card-body-padded">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p class="empty-state-text">
+                        Este paciente aún no tiene registro de estado de salud y emocional
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Botón de volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_bp.pacientes_lista') }}" 
+               class="btn btn-secondary btn-lg" 
+               style="border-radius: 12px; padding: 0.75rem 2rem; background-color: #6b7280; border: none;">
+                ← Volver a lista de pacientes
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tarjeta de información del paciente */
+    .patient-info-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 2px solid #e0e7ff;
+    }
+
+    .patient-info-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: white;
+    }
+
+    .patient-avatar {
+        font-size: 3rem;
+        background: rgba(255, 255, 255, 0.2);
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .patient-info-header h4 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .patient-info-header .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .patient-info-body {
+        padding: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    /* Tarjeta moderna */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .modern-card-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        background: #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modern-card-header h5 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .modern-card-body-padded {
+        padding: 1.5rem;
+    }
+
+    /* Cajas de estado */
+    .status-box {
+        padding: 1.5rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        border: 2px solid;
+    }
+
+    .status-box:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-box-health {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        border-color: #10b981;
+    }
+
+    .status-box-emotion {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-color: #f59e0b;
+    }
+
+    .status-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .status-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .status-value {
+        font-size: 1.5rem;
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    /* Sección de detalles */
+    .details-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 2px solid #f1f5f9;
+    }
+
+    .detail-item {
+        background: #f8fafc;
+        padding: 1.25rem;
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+    }
+
+    .detail-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .detail-icon {
+        font-size: 1.25rem;
+    }
+
+    .detail-content {
+        color: #475569;
+        line-height: 1.6;
+        margin: 0;
+        padding-left: 2rem;
+    }
+
+    /* Badge de fecha */
+    .badge-date {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    /* Estado vacío */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1.125rem;
+        margin-bottom: 0;
+    }
+
+    /* Botón secundario */
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .patient-info-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .modern-card-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .status-box {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .detail-content {
+            padding-left: 0;
+        }
+    }
+</style>
+{% endblock %}

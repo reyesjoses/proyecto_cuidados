@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-12 col-xl-10">
+        <div class="welcome-card">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">👥</span>
+                </div>
+                <h2 class="mb-3">Cuidadores</h2>
+                <p class="text-muted">Administra el equipo de cuidadores y sus turnos</p>
+            </div>
+
+            <!-- Botón de nuevo cuidador -->
+            <div class="mb-4">
+                <a href="{{ url_for('admin_bp.cuidadores_nuevo') }}" class="btn btn-custom btn-lg">
+                    ➕ Registrar nuevo cuidador
+                </a>
+            </div>
+
+            <!-- Contenido principal -->
+            {% if cuidadores %}
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Usuario</th>
+                            <th>Estado de cuenta</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for c in cuidadores %}
+                        <tr>
+                            <td>{{ c.nombre }}</td>
+                            <td>{{ c.correo or '-' }}</td>
+                            <td>{{ c.telefono or '-' }}</td>
+                            <td>{{ c.username }}</td>
+                            <td>
+                                {% if c.password == 'TEMPORAL123' %}
+                                    <span class="badge bg-warning">Pendiente de activación</span>
+                                {% else %}
+                                    <span class="badge bg-success">Activa</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin_bp.cuidadores_editar', cuidador_id=c.id) }}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Editar
+                                </a>
+                                <a href="{{ url_for('admin_bp.cuidadores_turnos', cuidador_id=c.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Ver turnos
+                                </a>
+                                <a href="{{ url_for('admin_bp.cuidadores_eliminar', cuidador_id=c.id) }}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('¿Estás seguro de eliminar este cuidador?');">
+                                    Eliminar
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Info box -->
+            <div class="info-box mt-4">
+                <div class="info-box-header">
+                    📊 Información
+                </div>
+                <div class="info-box-content">
+                    <p class="mb-0">
+                        Total de cuidadores registrados: <strong>{{ cuidadores|length }}</strong>
+                    </p>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Estado vacío -->
+            <div class="alert alert-info" role="alert" style="border-radius: 12px; border: 2px solid #bae6fd; background-color: #f0f9ff;">
+                <div class="text-center py-3">
+                    <span style="font-size: 2rem; opacity: 0.5;">👥</span>
+                    <p class="mb-0 mt-2" style="color: #0c4a6e;">
+                        No hay cuidadores registrados.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Botón volver -->
+            <div class="mt-4">
+                <a href="{{ url_for('admin_bp.panel') }}" 
+                   class="btn btn-secondary btn-lg" 
+                   style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                    ← Volver al panel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tabla container */
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tabla personalizada */
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .table thead th {
+        border: none;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+
+    /* Badges mejorados */
+    .badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .bg-warning {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+        color: #78350f;
+    }
+
+    .bg-success {
+        background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+        color: #064e3b;
+    }
+
+    /* Botones de acción */
+    .btn-sm {
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-secondary {
+        color: #6b7280;
+        border-color: #d1d5db;
+    }
+
+    .btn-outline-secondary:hover {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        border-color: #fbbf24;
+        color: #78350f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+    }
+
+    .btn-outline-primary {
+        color: #3b82f6;
+        border-color: #93c5fd;
+    }
+
+    .btn-outline-primary:hover {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border-color: #60a5fa;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+    }
+
+    .btn-outline-danger {
+        color: #ef4444;
+        border-color: #fca5a5;
+    }
+
+    .btn-outline-danger:hover {
+        background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+        border-color: #f87171;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(248, 113, 113, 0.3);
+    }
+
+    /* Info box */
+    .info-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #bae6fd;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .info-box-header {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        color: white;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .info-box-content {
+        padding: 1rem;
+        color: #0c4a6e;
+        font-size: 0.875rem;
+    }
+
+    /* Botón secundario */
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            min-width: 800px;
+        }
+
+        .table thead th,
+        .table tbody td {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+{% endblock %}

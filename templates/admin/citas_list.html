@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-0">Solicitudes de Citas</h3>
+            <p class="text-muted mb-0">Listado de citas registradas por adultos responsables.</p>
+        </div>
+        <div class="btn-group">
+            <a href="{{ url_for('admin_bp.panel') }}" class="btn btn-outline-secondary">← Volver al panel</a>
+            <a href="{{ url_for('solicitar_cita') }}" class="btn btn-primary">Crear / Abrir formulario de cita</a>
+        </div>
+    </div>
+
+    {% if not citas %}
+        <div class="alert alert-info">No hay citas registradas.</div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha envío</th>
+                        <th>Responsable / Correo</th>
+                        <th>Paciente</th>
+                        <th>Fecha solicitada</th>
+                        <th>Hora</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in citas %}
+                        <tr>
+                            <td>{{ c[0] }}</td>
+                            <td>
+                                {% if c[6] %}
+                                    {% if 'T' in c[6] %}
+                                        {% set parts = c[6].split('T') %}
+                                        {% set date = parts[0].split('-') %}
+                                        {% set time = parts[1].split('.')[0] %}
+                                        {{ date[2] ~ '/' ~ date[1] ~ '/' ~ date[0] }} {{ time }}
+                                    {% else %}
+                                        {{ c[6] }}
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                             </td>
+                            <td>
+                                {{ c[1] }}<br>
+                                <small class="text-muted">{{ c[2] }}</small>
+                            </td>
+                            <td>{{ c[3] }}</td>
+                            <td>{{ c[4] }}</td>
+                            <td>{{ c[5] }}</td>
+                            <td>{{ c[7] or 'PENDIENTE' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

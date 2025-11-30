@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-7">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">📋</span>
+                </div>
+                <h2 class="mb-3">Nuevo reporte</h2>
+                <p class="text-muted">{{ paciente.nombre }} {{ paciente.apellidos }}</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form method="post">
+                <div class="mb-4">
+                    <label for="fecha" class="form-label fw-semibold">📅 Fecha</label>
+                    <input type="date" 
+                           class="form-control form-control-lg" 
+                           id="fecha" 
+                           name="fecha" 
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="titulo" class="form-label fw-semibold">📝 Título del reporte</label>
+                    <input type="text" 
+                           class="form-control form-control-lg" 
+                           id="titulo" 
+                           name="titulo" 
+                           placeholder="Ingresa el título del reporte"
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="descripcion" class="form-label fw-semibold">📄 Descripción</label>
+                    <textarea class="form-control form-control-lg" 
+                              id="descripcion" 
+                              name="descripcion" 
+                              rows="5" 
+                              placeholder="Describe los detalles del reporte..."
+                              required></textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        💾 Guardar reporte
+                    </button>
+                    <a href="{{ url_for('admin_bp.pacientes_reportes', paciente_id=paciente.id) }}" 
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos adicionales para el formulario */
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+</style>
+{% endblock %}

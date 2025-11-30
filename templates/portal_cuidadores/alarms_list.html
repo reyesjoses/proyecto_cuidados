@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<title>Alarmas de Medicación</title>
+
+	<style>
+		body {
+			font-family: 'Segoe UI', sans-serif;
+			margin: 0;
+			padding: 0;
+			color: #2d3748;
+
+			/* FONDO BONITO COMO INICIO */
+			background: linear-gradient(135deg, #667eea, #764ba2);
+			min-height: 100vh;
+		}
+
+		/* HEADER BLANCO, EXACTO COMO INICIO */
+		.header {
+			background: #ffffff;
+			color: #4a5568;
+			padding: 16px 24px;
+			font-size: 22px;
+			font-weight: 700;
+			box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+			position: sticky;
+			top: 0;
+			z-index: 10;
+		}
+
+		/* TARJETA BLANCA */
+		.card {
+			max-width: 1050px;
+			margin: 40px auto;
+			background: #fff;
+			padding: 30px;
+			border-radius: 14px;
+			box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+			animation: fadeInUp .6s ease forwards;
+			opacity: 0;
+		}
+
+		@keyframes fadeInUp {
+			from { opacity: 0; transform: translateY(25px); }
+			to   { opacity: 1; transform: translateY(0); }
+		}
+
+		h1 {
+			font-size: 1.9rem;
+			color: #4a5568;
+			margin-bottom: 25px;
+			font-weight: 700;
+		}
+
+		/* TOOLBAR */
+		.toolbar {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 25px;
+		}
+
+		.meta {
+			margin-left: auto;
+			color: #4a5568;
+			font-weight: 600;
+			font-size: 0.95rem;
+		}
+
+		/* BOTONES DEL ESTILO INICIO */
+		.btn-primary {
+			background: #667eea;
+			color: white;
+			border: none;
+			padding: 10px 18px;
+			font-size: 15px;
+			font-weight: 600;
+			border-radius: 12px;
+			cursor: pointer;
+			text-decoration: none;
+			transition: .25s ease;
+		}
+
+		.btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 14px rgba(102,126,234,0.4);
+		}
+
+		.btn-secondary {
+			background: rgba(102,126,234,0.12);
+			color: #667eea;
+			border: 2px solid rgba(102,126,234,0.3);
+			padding: 10px 18px;
+			font-size: 15px;
+			font-weight: 600;
+			border-radius: 12px;
+			cursor: pointer;
+			text-decoration: none;
+			transition: .25s ease;
+		}
+
+		.btn-secondary:hover {
+			background: rgba(102,126,234,0.18);
+			border-color: #667eea;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 14px rgba(102,126,234,0.3);
+		}
+
+		.btn-danger {
+			background: #e53e3e;
+			color: white;
+			border: none;
+			padding: 10px 18px;
+			font-size: 15px;
+			font-weight: 600;
+			border-radius: 12px;
+			cursor: pointer;
+			transition: .2s ease;
+		}
+
+		.btn-danger:hover {
+			background: #c53030;
+			transform: translateY(-2px);
+		}
+
+		/* TABLA MODERNA */
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 10px;
+			font-size: 15px;
+		}
+
+		th {
+			background: #edf2ff;
+			color: #4a5568;
+			font-weight: 700;
+			padding: 14px;
+			border-bottom: 2px solid #e2e8f0;
+			font-size: 13px;
+			text-transform: uppercase;
+		}
+
+		td {
+			padding: 12px;
+			border-bottom: 1px solid #edf2f7;
+			color: #2d3748;
+		}
+
+		tr:hover td {
+			background: #f7f9ff;
+		}
+
+		.empty {
+			padding: 20px 0;
+			color: #4a5568;
+			font-size: 15px;
+			text-align: center;
+			font-weight: 500;
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="header">
+		Portal Cuidadores — Alarmas de Medicación
+	</div>
+
+	<div class="card">
+		<h1>Alarmas programadas</h1>
+
+		<div class="toolbar">
+			<a class="btn-primary" href="{{ url_for('cuidadores_alarms_nuevo') }}">Nueva alarma</a>
+			<a class="btn-secondary" href="{{ url_for('cuidadores_bp.inicio') }}">Volver al inicio</a>
+			<span class="meta">Total: {{ alarmas|length }}</span>
+		</div>
+
+		{% if alarmas and alarmas|length > 0 %}
+		<table>
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Paciente</th>
+					<th>Medicamento</th>
+					<th>Hora</th>
+					<th>Días</th>
+					<th>Activa</th>
+					<th>Mensaje</th>
+					<th>Acciones</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				{% for a in alarmas %}
+				<tr>
+					<td>{{ a[0] }}</td>
+					<td>{{ a[1] or '-' }}</td>
+					<td>{{ a[2] or '-' }}</td>
+					<td>{{ a[3] or '-' }}</td>
+					<td>{{ a[4] or 'Todos' }}</td>
+					<td>{{ 'Sí' if a[5] else 'No' }}</td>
+					<td>{{ a[6] or '' }}</td>
+
+					<td style="white-space:nowrap;">
+						<form action="{{ url_for('cuidadores_alarms_eliminar', alarm_id=a[0]) }}"
+						      method="post" style="display:inline;">
+							<button type="submit" class="btn-danger"
+							        onclick="return confirm('¿Eliminar esta alarma?');">
+								Eliminar
+							</button>
+						</form>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+
+		{% else %}
+			<p class="empty">No hay alarmas configuradas. Usa “Nueva alarma” para agregar una.</p>
+		{% endif %}
+	</div>
+
+</body>
+</html>

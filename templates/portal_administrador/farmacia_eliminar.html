@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">⚠️</span>
+                </div>
+                <h2 class="mb-3">Eliminar medicamento</h2>
+                <p class="text-muted">Esta acción no se puede deshacer</p>
+            </div>
+
+            <div class="alert alert-warning" role="alert" style="border-radius: 12px; border: 2px solid #fbbf24; background-color: #fef3c7;">
+                <div class="d-flex align-items-start gap-2">
+                    <span style="font-size: 1.5rem;">💊</span>
+                    <div style="flex: 1;">
+                        <p class="mb-2" style="color: #92400e;">
+                            ¿Estás seguro de que quieres eliminar el medicamento?
+                        </p>
+                        <div class="medicine-info">
+                            <strong style="color: #78350f; font-size: 1.125rem;">{{ medicamento.nombre }}</strong>
+                            <p class="mb-0" style="color: #92400e; font-size: 0.875rem;">
+                                📦 {{ medicamento.presentacion }}
+                            </p>
+                            {% if medicamento.stock is not none %}
+                            <p class="mb-0 mt-1" style="color: #92400e; font-size: 0.875rem;">
+                                📊 Stock actual: <strong>{{ medicamento.stock }} piezas</strong>
+                            </p>
+                            {% endif %}
+                        </div>
+                        <hr style="border-color: #fbbf24; margin: 0.75rem 0;">
+                        <small style="color: #92400e;">
+                            <strong>⚠️ Advertencia:</strong> Esta acción eliminará permanentemente el medicamento del catálogo.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post">
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-danger btn-lg" style="border-radius: 12px; padding: 0.75rem 1rem;">
+                        🗑️ Sí, eliminar medicamento
+                    </button>
+                    <a href="{{ url_for('farmacia_bp.farmacia_lista') }}" 
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <small class="text-muted" style="font-size: 0.875rem;">
+                    💡 Tip: Si solo quieres actualizar el stock, usa la opción "Editar"
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Alerta personalizada */
+    .medicine-info {
+        background: rgba(255, 255, 255, 0.5);
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-top: 0.75rem;
+    }
+
+    /* Botón de peligro */
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        border: none;
+    }
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Animación de advertencia sutil */
+    .alert-warning {
+        animation: pulse-warning 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-warning {
+        0%, 100% {
+            border-color: #fbbf24;
+        }
+        50% {
+            border-color: #f59e0b;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-12 col-xl-10">
+        <div class="welcome-card">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">👤</span>
+                </div>
+                <h2 class="mb-3">Perfil del cuidador</h2>
+                <p class="text-muted">Información detallada y pacientes asignados</p>
+            </div>
+
+            <!-- Información del cuidador -->
+            <div class="profile-card mb-4">
+                <div class="profile-header">
+                    <h4 class="mb-0">{{ cuidador.nombre }}</h4>
+                </div>
+                <div class="profile-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-icon">📧</span>
+                                <div class="info-content">
+                                    <div class="info-label">Correo electrónico</div>
+                                    <div class="info-value">{{ cuidador.correo or '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-icon">📱</span>
+                                <div class="info-content">
+                                    <div class="info-label">Teléfono</div>
+                                    <div class="info-value">{{ cuidador.telefono or '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-icon">📍</span>
+                                <div class="info-content">
+                                    <div class="info-label">Dirección</div>
+                                    <div class="info-value">{{ cuidador.direccion or '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-icon">🎓</span>
+                                <div class="info-content">
+                                    <div class="info-label">Formación</div>
+                                    <div class="info-value">{{ cuidador.formacion or '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-icon">🕐</span>
+                                <div class="info-content">
+                                    <div class="info-label">Turno</div>
+                                    <div class="info-value">
+                                        {% if cuidador.turno %}
+                                            <span class="turno-badge turno-{{ cuidador.turno|lower }}">
+                                                {{ cuidador.turno }}
+                                            </span>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Separador -->
+            <div class="section-divider mb-4"></div>
+
+            <!-- Pacientes asignados -->
+            <div class="patients-section">
+                <h4 class="section-title mb-3">
+                    <span style="font-size: 1.5rem; margin-right: 0.5rem;">🏥</span>
+                    Pacientes asignados
+                </h4>
+
+                {% if pacientes %}
+                <div class="table-container">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>👤 Paciente</th>
+                                <th>📋 Diagnóstico</th>
+                                <th>🚪 Cuarto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for p in pacientes %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ p.nombre }}</td>
+                                <td>
+                                    {% if p.diagnostico %}
+                                        <span class="text-muted">{{ p.diagnostico }}</span>
+                                    {% else %}
+                                        <span class="text-muted-light">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if p.cuarto %}
+                                        <span class="cuarto-badge">{{ p.cuarto }}</span>
+                                    {% else %}
+                                        <span class="text-muted-light">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Info box de resumen -->
+                <div class="info-box mt-3">
+                    <div class="info-box-header">
+                        📊 Resumen
+                    </div>
+                    <div class="info-box-content">
+                        <p class="mb-0">
+                            <strong>Total de pacientes asignados:</strong> {{ pacientes|length }}
+                        </p>
+                    </div>
+                </div>
+
+                {% else %}
+                <!-- Estado vacío -->
+                <div class="empty-state">
+                    <div class="empty-state-icon">🏥</div>
+                    <h5 class="empty-state-title">Sin pacientes asignados</h5>
+                    <p class="empty-state-text">
+                        Aún no hay pacientes asignados a este cuidador
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-flex gap-2 mt-4 flex-wrap">
+                <a href="{{ url_for('admin_bp.cuidadores_editar', cuidador_id=cuidador.id) }}"
+                   class="btn btn-custom btn-lg">
+                    ✏️ Actualizar datos
+                </a>
+                <a href="{{ url_for('admin_bp.cuidadores_lista') }}"
+                   class="btn btn-secondary btn-lg"
+                   style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                    ← Volver a la lista
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tarjeta de perfil */
+    .profile-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .profile-header h4 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.5rem;
+    }
+
+    .profile-body {
+        padding: 1.5rem;
+    }
+
+    /* Items de información */
+    .info-item {
+        display: flex;
+        align-items: start;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .info-item:hover {
+        background: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    .info-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .info-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        color: #1e293b;
+        font-size: 0.95rem;
+        word-wrap: break-word;
+    }
+
+    /* Badge de turno */
+    .turno-badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .turno-matutino {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        color: #78350f;
+    }
+
+    .turno-vespertino {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        color: #1e3a8a;
+    }
+
+    .turno-nocturno {
+        background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+        color: #4c1d95;
+    }
+
+    /* Badge de cuarto */
+    .cuarto-badge {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    /* Separador de sección */
+    .section-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #e2e8f0 20%, #e2e8f0 80%, transparent);
+    }
+
+    /* Título de sección */
+    .section-title {
+        color: #1e293b;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Contenedor de tabla */
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tabla personalizada */
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .table thead th {
+        border: none;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+
+    /* Estado vacío */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border-radius: 12px;
+        border: 2px dashed #bae6fd;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-title {
+        color: #0c4a6e;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .empty-state-text {
+        color: #0369a1;
+        margin-bottom: 0;
+        font-size: 0.875rem;
+    }
+
+    /* Info box */
+    .info-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #bae6fd;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .info-box-header {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        color: white;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .info-box-content {
+        padding: 1rem;
+        color: #0c4a6e;
+        font-size: 0.875rem;
+    }
+
+    /* Texto muted */
+    .text-muted-light {
+        color: #cbd5e1;
+        font-style: italic;
+    }
+
+    /* Botón secundario hover */
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .profile-header {
+            padding: 1rem;
+        }
+
+        .profile-header h4 {
+            font-size: 1.25rem;
+        }
+
+        .profile-body {
+            padding: 1rem;
+        }
+
+        .info-item {
+            padding: 0.5rem;
+        }
+
+        .info-icon {
+            font-size: 1.25rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            min-width: 600px;
+        }
+
+        .table thead th,
+        .table tbody td {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            padding: 2rem 1rem;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+        }
+
+        .d-flex.gap-2 {
+            flex-direction: column;
+        }
+
+        .d-flex.gap-2 .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

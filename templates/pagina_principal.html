@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row align-items-center mt-4">
+    <div class="col-md-7 mb-4 mb-md-0">
+        <div class="welcome-card" style="animation-delay: 0.1s;">
+            <h1 class="mb-4">Clínica Envejecimiento Feliz</h1>
+            <p class="lead mb-4" style="color: #4a5568; font-weight: 500;">
+                Sistema de apoyo para la gestión de pacientes, cuidadores y familiares
+                en una clínica de cuidados para adultos mayores.
+            </p>
+            <p style="color: #718096; line-height: 1.8;">
+                Desde aquí los administradores pueden gestionar la información de la clínica,
+                los cuidadores consultan sus turnos y los familiares pueden solicitar citas
+                y consultar el estado de su ser querido.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="welcome-card" style="animation-delay: 0.3s;">
+            <h5 class="mb-4" style="color: #667eea; font-weight: 700; font-size: 1.3rem;">
+                🚀 Accesos rápidos
+            </h5>
+
+            <div class="d-grid gap-3 mb-4">
+                <!-- Iniciar sesión (admin, cuidador, familiar con cuenta activa) -->
+                <a href="{{ url_for('login') }}" class="btn btn-custom btn-lg">
+                    🔑 Iniciar sesión
+                </a>
+
+                <!-- Solicitar cita como adulto responsable -->
+                <a href="{{ url_for('adulto_responsable_bp.cita') }}"
+                   class="btn btn-outline-custom btn-lg">
+                    📅 Solicitar cita (familiar)
+                </a>
+            </div>
+
+            <hr style="border-color: rgba(102, 126, 234, 0.2); margin: 2rem 0;">
+
+            <div class="mb-4">
+                <p class="mb-2" style="color: #4a5568; font-weight: 500; font-size: 0.95rem;">
+                    ¿Eres adulto responsable y ya diste tu correo en la clínica?
+                </p>
+                <a href="{{ url_for('adulto_responsable_bp.activar_cuenta') }}"
+                   class="btn btn-secondary-custom w-100">
+                    👨‍👩‍👧 Activar mi cuenta de familiar
+                </a>
+            </div>
+
+            <div>
+                <p class="mb-2" style="color: #4a5568; font-weight: 500; font-size: 0.95rem;">
+                    ¿Eres cuidador y el administrador ya te registró en el sistema?
+                </p>
+                <a href="{{ url_for('cuidadores_bp.activar_cuenta') }}"
+                   class="btn btn-secondary-custom w-100">
+                    💙 Activar mi cuenta de cuidador
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Botón secundario personalizado */
+    .btn-secondary-custom {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        border: 2px solid rgba(102, 126, 234, 0.3);
+        padding: 0.65rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-secondary-custom:hover {
+        background: rgba(102, 126, 234, 0.15);
+        border-color: #667eea;
+        color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    /* Animación escalonada */
+    .welcome-card {
+        animation: fadeInUp 0.6s ease forwards;
+        opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .row {
+            margin-top: 1rem !important;
+        }
+    }
+</style>
+{% endblock %}

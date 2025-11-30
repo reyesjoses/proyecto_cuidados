@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<title>{% if form_values and form_values.alarm_id %}Edición de alarmas{% else %}Nueva alarma{% endif %}</title>
+	<style>
+		/* estilos mínimos (puedes ajustar/copiar los tuyos) */
+		body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;margin:0;color:#2d3748}
+		.header{background:#fff;padding:16px 24px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+		.card{max-width:900px;margin:40px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.12)}
+		label{display:block;margin-top:12px;font-weight:600}
+		input[type="text"],select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e2e8f0}
+		.row{display:flex;gap:12px}
+		.col{flex:1}
+		.btn-primary{background:#667eea;color:#fff;padding:10px 16px;border-radius:10px;border:none;font-weight:700;text-decoration:none}
+		.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+	</style>
+</head>
+<body>
+	<div class="header">Portal Cuidadores — {% if form_values and form_values.alarm_id %}Edición de alarmas{% else %}Nueva alarma{% endif %}</div>
+
+	<div class="card">
+		<div class="toolbar">
+			<a class="btn-primary" href="{{ url_for('cuidadores_alarms_list') }}">Volver</a>
+			<span style="margin-left:auto;font-weight:600">{{ 'Editando' if form_values and form_values.alarm_id else 'Crear nueva' }}</span>
+		</div>
+
+		{% if error %}
+			<p style="color:#c53030;font-weight:600">{{ error }}</p>
+		{% endif %}
+
+		<!-- Enviar POST a la ruta de editar si estamos editando, si no -> crear nuevo -->
+		<form method="post"
+		      action="{% if form_values and form_values.alarm_id %}{{ url_for('cuidadores_alarms_editar', alarm_id=form_values.alarm_id) }}{% else %}{{ url_for('cuidadores_alarms_nuevo') }}{% endif %}">
+			<!-- hidden para indicar edición -->
+			<input type="hidden" name="alarm_id" value="{{ form_values.alarm_id or '' }}">
+
+			<label>Paciente</label>
+			<select name="paciente_id">
+				<option value="">-- Sin asignar --</option>
+				{% for p in pacientes %}
+					<option value="{{ p.id }}" {% if form_values.paciente_id == p.id %}selected{% endif %}>{{ p.nombre }} ({{ p.cuarto or '' }})</option>
+				{% endfor %}
+			</select>
+
+			<label>Medicamento</label>
+			<select name="medicamento_id">
+				<option value="">-- Sin asignar --</option>
+				{% for m in medicamentos %}
+					<option value="{{ m.id }}" {% if form_values.medicamento_id == m.id %}selected{% endif %}>{{ m.nombre }} {{ m.presentacion or '' }}</option>
+				{% endfor %}
+			</select>
+
+			<label>Hora</label>
+			<div class="row">
+				<div class="col">
+					<input type="text" name="hora_hh" maxlength="2" placeholder="HH" value="{{ form_values.hora_hh }}">
+				</div>
+				<div class="col">
+					<input type="text" name="hora_mm" maxlength="2" placeholder="MM" value="{{ form_values.hora_mm }}">
+				</div>
+			</div>
+
+			<label>Días (CSV 0=Lu ... 6=Do) — dejar vacío = todos</label>
+			<input type="text" name="dias_semana" placeholder="0,1,2" value="{{ form_values.dias_semana }}">
+
+			<label>Mensaje</label>
+			<textarea name="mensaje" rows="3">{{ form_values.mensaje }}</textarea>
+
+			<label style="margin-top:12px;">
+				<input type="checkbox" name="activo" value="1" {% if form_values.activo %}checked{% endif %}> Activa
+			</label>
+
+			<div style="margin-top:16px;display:flex;gap:10px">
+				<button type="submit" class="btn-primary">{% if form_values and form_values.alarm_id %}Guardar cambios{% else %}Crear alarma{% endif %}</button>
+				<a href="{{ url_for('cuidadores_alarms_list') }}" style="align-self:center;text-decoration:none;color:#667eea;font-weight:700">Cancelar</a>
+			</div>
+		</form>
+	</div>
+</body>
+</html>

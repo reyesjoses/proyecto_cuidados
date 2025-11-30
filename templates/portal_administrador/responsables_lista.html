@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-11">
+        <!-- Header -->
+        <div class="welcome-card text-center mb-4">
+            <div class="section-icon mb-3">
+                👨‍👩‍👧
+            </div>
+            <h2 class="mb-2">Adultos responsables</h2>
+            <p class="text-muted mb-0">Gestión de familiares y tutores de pacientes</p>
+        </div>
+
+        <!-- Botón agregar nuevo -->
+        <div class="welcome-card action-card mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 style="color: #667eea; font-weight: 700; margin-bottom: 0.5rem;">
+                        ➕ Nuevo registro
+                    </h5>
+                    <p class="text-muted mb-0">Registra un nuevo adulto responsable y su familiar</p>
+                </div>
+                <a href="{{ url_for('admin_bp.responsables_nuevo') }}" class="btn btn-custom">
+                    ✨ Registrar nuevo
+                </a>
+            </div>
+        </div>
+
+        {% if responsables %}
+        <!-- Tabla de responsables -->
+        <div class="welcome-card table-container">
+            <div class="table-header mb-4">
+                <h5 style="color: #667eea; font-weight: 700; margin: 0;">
+                    📋 Lista de responsables
+                </h5>
+                <span class="badge-count">{{ responsables|length }} registros</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>👤 Nombre</th>
+                            <th>📧 Correo</th>
+                            <th>📞 Teléfono</th>
+                            <th>🔗 Relación</th>
+                            <th>👴 Pacientes</th>
+                            <th>✅ Estado</th>
+                            <th>⚙️ Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for r in responsables %}
+                        {% set pacientes = r.pacientes or [] %}
+                        <tr class="data-row">
+                            <td>
+                                <strong style="color: #4a5568;">{{ r.nombre }}</strong>
+                            </td>
+                            <td>
+                                {% if r.correo %}
+                                    <span style="color: #667eea;">{{ r.correo }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="color: #4a5568;">{{ r.telefono or '-' }}</span>
+                            </td>
+                            <td>
+                                <span class="relation-badge">{{ r.relacion or '-' }}</span>
+                            </td>
+                            <td>
+                                {% if pacientes %}
+                                    <div class="patients-list">
+                                        {% for p in pacientes %}
+                                            <span class="patient-tag">{{ p.nombre }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Sin pacientes</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if r.password == 'TEMPORAL123' %}
+                                    <span class="status-badge status-pending">
+                                        ⏳ Pendiente
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-active">
+                                        ✓ Activa
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('admin_bp.responsables_editar', responsable_id=r.id) }}"
+                                       class="btn-action btn-edit"
+                                       title="Editar">
+                                        ✏️
+                                    </a>
+
+                                    {% if pacientes|length == 1 %}
+                                        <a href="{{ url_for('admin_bp.paciente_ver', paciente_id=pacientes[0].id) }}"
+                                           class="btn-action btn-view"
+                                           title="Ver paciente">
+                                            👁️
+                                        </a>
+                                    {% elif pacientes|length > 1 %}
+                                        <a href="{{ url_for('admin_bp.pacientes_lista') }}"
+                                           class="btn-action btn-view"
+                                           title="Ver pacientes">
+                                            👁️
+                                        </a>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('admin_bp.responsables_eliminar', responsable_id=r.id) }}"
+                                       class="btn-action btn-delete"
+                                       title="Eliminar"
+                                       onclick="return confirm('¿Estás seguro de eliminar este responsable?')">
+                                        🗑️
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resumen -->
+            <div class="stats-summary mt-4">
+                <div class="stat-item">
+                    <span class="stat-icon">📊</span>
+                    <div>
+                        <small>Total responsables</small>
+                        <strong>{{ responsables|length }}</strong>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">✅</span>
+                    <div>
+                        <small>Cuentas activas</small>
+                        <strong>{{ responsables|selectattr('password', 'ne', 'TEMPORAL123')|list|length }}</strong>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">⏳</span>
+                    <div>
+                        <small>Pendientes</small>
+                        <strong>{{ responsables|selectattr('password', 'equalto', 'TEMPORAL123')|list|length }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Estado vacío -->
+        <div class="welcome-card text-center">
+            <div class="empty-state-icon mb-3">
+                📋
+            </div>
+            <h5 style="color: #667eea; font-weight: 700; margin-bottom: 1rem;">
+                Sin responsables registrados
+            </h5>
+            <p style="color: #718096; margin-bottom: 2rem;">
+                No hay adultos responsables registrados en el sistema.
+                Comienza registrando el primer responsable y su familiar.
+            </p>
+            <a href="{{ url_for('admin_bp.responsables_nuevo') }}" class="btn btn-custom btn-lg">
+                ✨ Registrar el primero
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Botón volver -->
+        <div class="text-center mt-4 mb-5">
+            <a href="{{ url_for('admin_bp.panel') }}" class="btn btn-outline-custom btn-lg">
+                ← Volver al panel
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Icono de sección */
+    .section-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Card de acción */
+    .action-card {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border-left: 4px solid #667eea;
+    }
+
+    /* Container de tabla */
+    .table-container {
+        overflow: hidden;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .badge-count {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    /* Tabla personalizada */
+    .custom-table {
+        margin-bottom: 0;
+        background: transparent;
+    }
+
+    .custom-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .custom-table thead th {
+        color: white;
+        font-weight: 600;
+        padding: 1.25rem 1rem;
+        border: none;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .custom-table tbody {
+        background: white;
+    }
+
+    .data-row {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .data-row:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        transform: translateX(5px);
+    }
+
+    .data-row td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+    }
+
+    /* Badge de relación */
+    .relation-badge {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        color: #667eea;
+        padding: 0.4rem 0.9rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+        text-transform: capitalize;
+    }
+
+    /* Lista de pacientes */
+    .patients-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .patient-tag {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(22, 163, 74, 0.05) 100%);
+        color: #16a34a;
+        padding: 0.35rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    /* Badges de estado */
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .status-badge.status-active {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(22, 163, 74, 0.1) 100%);
+        color: #16a34a;
+        border: 2px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-badge.status-pending {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
+        color: #d97706;
+        border: 2px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Botones de acción */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        font-size: 1.1rem;
+        border: 2px solid transparent;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+        border-color: rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-edit:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-color: #3b82f6;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border-color: rgba(102, 126, 234, 0.2);
+    }
+
+    .btn-view:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-delete:hover {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border-color: #ef4444;
+    }
+
+    /* Resumen estadístico */
+    .stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        padding: 1.25rem;
+        border-radius: 12px;
+        border: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .stat-item small {
+        display: block;
+        color: #718096;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-item strong {
+        display: block;
+        color: #667eea;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    /* Estado vacío */
+    .empty-state-icon {
+        font-size: 4rem;
+        opacity: 0.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .action-card {
+            text-align: center;
+        }
+
+        .action-card .d-flex {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .table-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .custom-table {
+            font-size: 0.85rem;
+        }
+
+        .custom-table thead th {
+            padding: 1rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .data-row td {
+            padding: 1rem 0.5rem;
+        }
+
+        .data-row:hover {
+            transform: none;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .stats-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}|

@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-11">
+        <!-- Header -->
+        <div class="welcome-card text-center mb-4">
+            <div class="history-icon mb-3">
+                📅
+            </div>
+            <h2 class="mb-2">Historial de turnos</h2>
+            <p class="text-muted mb-0">Últimos 7 días de asignaciones</p>
+        </div>
+
+        {% if turnos %}
+        <!-- Tabla de turnos -->
+        <div class="welcome-card table-container">
+            <div class="table-header mb-4">
+                <h5 style="color: #667eea; font-weight: 700; margin: 0;">
+                    📊 Registro de turnos
+                </h5>
+                <span class="badge-count">{{ turnos|length }} turnos</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>📅 Fecha</th>
+                            <th>🕐 Turno</th>
+                            <th>👨‍⚕️ Cuidador</th>
+                            <th>👴 Paciente</th>
+                            <th>👤 Responsable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for t in turnos %}
+                        <tr class="shift-row">
+                            <td>
+                                <span class="date-badge">{{ t.fecha }}</span>
+                            </td>
+                            <td>
+                                <span class="shift-badge shift-{{ t.tipo|lower }}">
+                                    {{ t.tipo }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if t.cuidador %}
+                                    <div class="person-info">
+                                        <strong>{{ t.cuidador.nombre }}</strong>
+                                        <small class="text-muted d-block">@{{ t.cuidador.username }}</small>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if t.paciente %}
+                                    <strong style="color: #4a5568;">
+                                        {{ t.paciente.nombre }} {{ t.paciente.apellidos }}
+                                    </strong>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if t.paciente and t.paciente.responsable %}
+                                    <span style="color: #667eea; font-weight: 600;">
+                                        {{ t.paciente.responsable.nombre }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resumen estadístico -->
+            <div class="stats-summary mt-4">
+                <div class="stat-item">
+                    <span class="stat-icon">📊</span>
+                    <div>
+                        <small>Total de turnos</small>
+                        <strong>{{ turnos|length }}</strong>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">📅</span>
+                    <div>
+                        <small>Período</small>
+                        <strong>Últimos 7 días</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Estado vacío -->
+        <div class="welcome-card text-center">
+            <div class="empty-state-icon mb-3">
+                📋
+            </div>
+            <h5 style="color: #667eea; font-weight: 700; margin-bottom: 1rem;">
+                Sin turnos registrados
+            </h5>
+            <p style="color: #718096;">
+                No hay turnos registrados en los últimos 7 días.
+                Los nuevos turnos aparecerán aquí automáticamente.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Botón volver -->
+        <div class="text-center mt-4 mb-5">
+            <a href="{{ url_for('admin_bp.panel') }}" class="btn btn-outline-custom btn-lg">
+                ← Volver al panel de administrador
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Icono del historial */
+    .history-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Container de la tabla */
+    .table-container {
+        overflow: hidden;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .badge-count {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    /* Tabla personalizada */
+    .custom-table {
+        margin-bottom: 0;
+        background: transparent;
+    }
+
+    .custom-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .custom-table thead th {
+        color: white;
+        font-weight: 600;
+        padding: 1.25rem 1rem;
+        border: none;
+        vertical-align: middle;
+        font-size: 0.95rem;
+    }
+
+    .custom-table tbody {
+        background: white;
+    }
+
+    .shift-row {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .shift-row:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        transform: translateX(5px);
+    }
+
+    .shift-row td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+    }
+
+    /* Badge de fecha */
+    .date-badge {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #667eea;
+        display: inline-block;
+    }
+
+    /* Badges de turno */
+    .shift-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-block;
+        text-transform: capitalize;
+    }
+
+    .shift-badge.shift-mañana,
+    .shift-badge.shift-matutino {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.1) 100%);
+        color: #d97706;
+        border: 2px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .shift-badge.shift-tarde,
+    .shift-badge.shift-vespertino {
+        background: linear-gradient(135deg, rgba(249, 115, 22, 0.2) 0%, rgba(234, 88, 12, 0.1) 100%);
+        color: #ea580c;
+        border: 2px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .shift-badge.shift-noche,
+    .shift-badge.shift-nocturno {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(79, 70, 229, 0.1) 100%);
+        color: #4f46e5;
+        border: 2px solid rgba(99, 102, 241, 0.3);
+    }
+
+    /* Información de persona */
+    .person-info strong {
+        color: #4a5568;
+        display: block;
+        font-size: 0.95rem;
+    }
+
+    .person-info small {
+        font-size: 0.8rem;
+    }
+
+    /* Resumen estadístico */
+    .stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        padding: 1.25rem;
+        border-radius: 12px;
+        border: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .stat-item small {
+        display: block;
+        color: #718096;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-item strong {
+        display: block;
+        color: #667eea;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    /* Estado vacío */
+    .empty-state-icon {
+        font-size: 4rem;
+        opacity: 0.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .table-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .custom-table {
+            font-size: 0.875rem;
+        }
+
+        .custom-table thead th {
+            padding: 1rem 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .shift-row td {
+            padding: 1rem 0.5rem;
+        }
+
+        .shift-row:hover {
+            transform: none;
+        }
+
+        .stats-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

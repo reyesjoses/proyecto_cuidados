@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Adulto responsable</h2>
+<p>
+    Si eres el adulto responsable (familiar o tutor) de un paciente, primero
+    debes <strong>agendar una cita</strong>. Después podrás crear tu cuenta
+    y acceder a la información del paciente.
+</p>
+
+<a href="{{ url_for('responsable_cita') }}" class="btn btn-primary">
+    Agendar una cita
+</a>
+{% endblock %}

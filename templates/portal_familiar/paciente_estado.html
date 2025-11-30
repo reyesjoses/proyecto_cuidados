@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-10">
+        <!-- Header -->
+        <div class="welcome-card text-center mb-4">
+            <div class="patient-icon mb-3">
+                👴
+            </div>
+            <h2 class="mb-2">Estado de mi familiar</h2>
+            <p class="text-muted mb-0">Información actualizada sobre el bienestar de tu ser querido</p>
+        </div>
+
+        <!-- Información del paciente -->
+        <div class="welcome-card patient-card mb-4">
+            <div class="d-flex align-items-center mb-3">
+                <div class="patient-avatar me-3">
+                    👤
+                </div>
+                <div>
+                    <h4 class="mb-1" style="color: #667eea; font-weight: 700;">
+                        {{ paciente.nombre }} {{ paciente.apellidos }}
+                    </h4>
+                    <p class="text-muted mb-0">Información del paciente</p>
+                </div>
+            </div>
+
+            <div class="patient-info">
+                <div class="info-row">
+                    <span class="info-label">📊 Edad:</span>
+                    <span class="info-value">{{ paciente.edad }} años</span>
+                </div>
+                {% if paciente.sexo %}
+                <div class="info-row">
+                    <span class="info-label">⚧ Sexo:</span>
+                    <span class="info-value">{{ paciente.sexo }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if paciente.enfermedades %}
+            <div class="medical-notes mt-3">
+                <h6 style="color: #667eea; font-weight: 700; margin-bottom: 0.75rem;">
+                    🏥 Enfermedades / Antecedentes
+                </h6>
+                <p style="color: #4a5568; line-height: 1.7; margin: 0;">
+                    {{ paciente.enfermedades }}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Estado general -->
+        {% if estado %}
+        <div class="welcome-card status-card mb-4">
+            <div class="status-header mb-4">
+                <h4 style="color: #667eea; font-weight: 700;">
+                    💚 Estado general actual
+                </h4>
+                <p class="text-muted mb-0">
+                    <small>📅 Última actualización: <strong>{{ estado.fecha_actualizacion }}</strong></small>
+                </p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <!-- Salud General -->
+                <div class="col-md-6">
+                    <div class="status-badge health">
+                        <div class="badge-icon">❤️</div>
+                        <div>
+                            <div class="badge-label">Salud general</div>
+                            <div class="badge-value">{{ estado.salud_general or 'Sin dato' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado Emocional -->
+                <div class="col-md-6">
+                    <div class="status-badge emotional">
+                        <div class="badge-icon">😊</div>
+                        <div>
+                            <div class="badge-label">Estado emocional</div>
+                            <div class="badge-value">{{ estado.estado_emocional or 'Sin dato' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detalles -->
+            {% if estado.descripcion_salud %}
+            <div class="detail-section mb-3">
+                <h6 class="detail-title">🩺 Detalles de salud</h6>
+                <p class="detail-content">{{ estado.descripcion_salud }}</p>
+            </div>
+            {% endif %}
+
+            {% if estado.descripcion_emocional %}
+            <div class="detail-section">
+                <h6 class="detail-title">💭 Detalles emocionales</h6>
+                <p class="detail-content">{{ estado.descripcion_emocional }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="welcome-card text-center">
+            <div class="empty-state-icon mb-3">
+                📋
+            </div>
+            <h5 style="color: #667eea; font-weight: 700; margin-bottom: 1rem;">
+                Sin registros aún
+            </h5>
+            <p style="color: #718096;">
+                Aún no hay un registro de estado de salud y emocional para este paciente.
+                El equipo médico actualizará esta información próximamente.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Botón volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('responsable_bp.inicio') }}" class="btn btn-outline-custom btn-lg">
+                ← Volver al portal
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Icono del paciente */
+    .patient-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Avatar del paciente */
+    .patient-avatar {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Información del paciente */
+    .patient-info {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #718096;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    /* Notas médicas */
+    .medical-notes {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(220, 38, 38, 0.03) 100%);
+        border-left: 4px solid #ef4444;
+        border-radius: 10px;
+        padding: 1.25rem;
+    }
+
+    /* Header de estado */
+    .status-header {
+        border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        padding-bottom: 1rem;
+    }
+
+    /* Badges de estado */
+    .status-badge {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border: 2px solid rgba(102, 126, 234, 0.15);
+        border-radius: 15px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .status-badge:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+    }
+
+    .status-badge.health {
+        border-left: 4px solid #22c55e;
+    }
+
+    .status-badge.emotional {
+        border-left: 4px solid #f59e0b;
+    }
+
+    .badge-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .badge-label {
+        color: #718096;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .badge-value {
+        color: #667eea;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    /* Secciones de detalle */
+    .detail-section {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+        border-left: 4px solid #667eea;
+        border-radius: 10px;
+        padding: 1.25rem;
+    }
+
+    .detail-title {
+        color: #667eea;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .detail-content {
+        color: #4a5568;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* Estado vacío */
+    .empty-state-icon {
+        font-size: 4rem;
+        opacity: 0.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .patient-avatar {
+            width: 60px;
+            height: 60px;
+            font-size: 2rem;
+        }
+
+        .badge-icon {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}

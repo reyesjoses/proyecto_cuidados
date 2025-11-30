@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">
+                        {% if modo == 'editar' %}✏️{% else %}💊{% endif %}
+                    </span>
+                </div>
+                <h2 class="mb-3">
+                    {% if modo == 'editar' %}
+                        Editar medicamento
+                    {% else %}
+                        Registrar medicamento
+                    {% endif %}
+                </h2>
+                <p class="text-muted">
+                    {% if modo == 'editar' %}
+                        Actualiza la información del medicamento
+                    {% else %}
+                        Agrega un nuevo medicamento al catálogo
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form method="post">
+                <div class="mb-4">
+                    <label for="nombre" class="form-label fw-semibold">💊 Nombre del medicamento*</label>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="nombre"
+                           name="nombre"
+                           style="text-transform: uppercase;"
+                           placeholder="Ej: PARACETAMOL"
+                           value="{{ medicamento.nombre if medicamento else '' }}"
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="presentacion" class="form-label fw-semibold">📦 Presentación*</label>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="presentacion"
+                           name="presentacion"
+                           style="text-transform: uppercase;"
+                           placeholder="Ej: CAJA CON 20 TABLETAS 500 MG"
+                           value="{{ medicamento.presentacion if medicamento else '' }}"
+                           required>
+                    <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                        💡 Incluye la cantidad, tipo y dosis (tabletas, cápsulas, ml, mg, etc.)
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="stock" class="form-label fw-semibold">📊 Stock (número de piezas)</label>
+                    <input type="number"
+                           class="form-control form-control-lg"
+                           id="stock"
+                           name="stock"
+                           min="0"
+                           placeholder="Ej: 50"
+                           value="{{ medicamento.stock if medicamento else '' }}">
+                    <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                        ⚠️ Se mostrará una alerta si el stock es menor a 10 piezas
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        {% if modo == 'editar' %}💾 Guardar cambios{% else %}➕ Registrar medicamento{% endif %}
+                    </button>
+                    <a href="{{ url_for('farmacia_bp.farmacia_lista') }}"
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <!-- Info adicional -->
+            <div class="info-box mt-4">
+                <div class="info-box-header">
+                    💡 Consejos
+                </div>
+                <ul class="info-box-list">
+                    <li>Usa nombres genéricos o comerciales claros</li>
+                    <li>Especifica bien la presentación para evitar confusiones</li>
+                    <li>Mantén el stock actualizado para un control efectivo</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos adicionales para el formulario */
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    /* Inputs en mayúsculas */
+    input[style*="text-transform: uppercase"] {
+        font-weight: 500;
+    }
+
+    /* Caja de información */
+    .info-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #bae6fd;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .info-box-header {
+        background: #0ea5e9;
+        color: white;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .info-box-list {
+        padding: 1rem 1rem 1rem 2rem;
+        margin: 0;
+        color: #0c4a6e;
+        font-size: 0.875rem;
+    }
+
+    .info-box-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .info-box-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .info-box-list {
+            padding-left: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

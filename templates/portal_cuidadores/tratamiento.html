@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Tratamiento de {{ paciente.nombre }}</h2>
+
+<p class="text-muted">
+    Cuidador: {{ cuidador.nombre }} ({{ cuidador.username }})
+</p>
+
+{% if error %}
+<div class="alert alert-danger">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if mensaje %}
+<div class="alert alert-success">
+    {{ mensaje }}
+</div>
+{% endif %}
+
+<!-- 1) Plan general del tratamiento -->
+<div class="card mb-4">
+    <div class="card-header">
+        Plan general de tratamiento
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="accion" value="plan">
+
+            <div class="mb-3">
+                <label for="descripcion_general" class="form-label">
+                    Descripción / justificación del tratamiento
+                </label>
+                <textarea id="descripcion_general"
+                          name="descripcion_general"
+                          class="form-control"
+                          rows="3">{{ tratamiento.descripcion_general or "" }}</textarea>
+                <div class="form-text">
+                    Ejemplo: "Tratamiento crónico de hipertensión y diabetes. 
+                    Se indican medicamentos de base y control de síntomas."
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       id="es_cronico"
+                       name="es_cronico"
+                       {% if tratamiento.es_cronico %}checked{% endif %}>
+                <label class="form-check-label" for="es_cronico">
+                    Tratamiento crónico (de por vida)
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar plan de tratamiento
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- 2) Medicamentos del tratamiento -->
+<div class="card mb-4">
+    <div class="card-header">
+        Esquema de medicación
+    </div>
+    <div class="card-body">
+        <form method="post" class="mb-3">
+            <input type="hidden" name="accion" value="agregar_medicamento">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="medicamento_id" class="form-label">
+                        Medicamento (catálogo farmacia)
+                    </label>
+                    <select id="medicamento_id"
+                            name="medicamento_id"
+                            class="form-select"
+                            required>
+                        <option value="">-- Selecciona un medicamento --</option>
+                        {% for med in medicamentos %}
+                            <option value="{{ med.id }}">
+                                {{ med.nombre }} - {{ med.presentacion }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="dosis" class="form-label">
+                        Dosis indicada
+                    </label>
+                    <input type="text"
+                           id="dosis"
+                           name="dosis"
+                           class="form-control"
+                           placeholder="1 TABLETA 500 MG"
+                           required>
+                </div>
+            </div>
+
+            <!-- AQUÍ YA NO VA 'VECES POR DÍA' -->
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label for="frecuencia_horas" class="form-label">
+                        Cada cuántas horas
+                    </label>
+                    <input type="number"
+                           min="1"
+                           id="frecuencia_horas"
+                           name="frecuencia_horas"
+                           class="form-control"
+                           placeholder="8">
+                </div>
+                <div class="col-md-6">
+                    <label for="duracion_dias" class="form-label">
+                        Duración (días)
+                    </label>
+                    <input type="number"
+                           min="1"
+                           id="duracion_dias"
+                           name="duracion_dias"
+                           class="form-control"
+                           placeholder="7">
+                </div>
+            </div>
+
+            <div class="form-check mt-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       id="es_medicacion_cronica"
+                       name="es_medicacion_cronica">
+                <label for="es_medicacion_cronica" class="form-check-label">
+                    Medicación crónica (de base / de por vida)
+                </label>
+            </div>
+
+            <div class="mb-3 mt-3">
+                <label for="indicaciones" class="form-label">
+                    Indicaciones especiales
+                </label>
+                <textarea id="indicaciones"
+                          name="indicaciones"
+                          class="form-control"
+                          rows="2"
+                          placeholder="Ej. Tomar con alimentos, no administrar si TA &lt; 90/60."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Agregar medicamento al tratamiento
+            </button>
+        </form>
+
+        {% if lineas_tratamiento %}
+            <h6>Medicamentos registrados en este tratamiento</h6>
+            <table class="table table-sm table-striped mt-2">
+                <thead>
+                    <tr>
+                        <th>Medicamento</th>
+                        <th>Dosis</th>
+                        <th>Frecuencia</th>
+                        <th>Duración</th>
+                        <th>Crónico</th>
+                        <th>Indicaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for l in lineas_tratamiento %}
+                    <tr>
+                        <td>{{ l.medicamento.nombre }}<br>
+                            <small class="text-muted">{{ l.medicamento.presentacion }}</small>
+                        </td>
+                        <td>{{ l.dosis }}</td>
+                        <td>
+                            {% if l.frecuencia_horas %}
+                                Cada {{ l.frecuencia_horas }} h
+                            {% elif l.veces_por_dia %}
+                                {{ l.veces_por_dia }} veces/día
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if l.duracion_dias %}
+                                {{ l.duracion_dias }} días
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if l.es_medicacion_cronica %}
+                                Sí
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                        <td>{{ l.indicaciones or '-' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info">
+                Aún no hay medicamentos registrados en el tratamiento.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 3) Cumplimiento de la receta (registro de dosis) -->
+<div class="card mb-4">
+    <div class="card-header">
+        Cumplir receta y registrar dosis administradas
+    </div>
+    <div class="card-body">
+        <form method="post" class="mb-3">
+            <input type="hidden" name="accion" value="registrar_dosis">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="tratamiento_medicamento_id" class="form-label">
+                        Medicamento del tratamiento
+                    </label>
+                    <select id="tratamiento_medicamento_id"
+                            name="tratamiento_medicamento_id"
+                            class="form-select">
+                        <option value="">-- Selecciona de la lista del tratamiento --</option>
+                        {% for l in lineas_tratamiento %}
+                            <option value="{{ l.id }}">
+                                {{ l.medicamento.nombre }} - {{ l.dosis }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">
+                        Si no está en el tratamiento, puedes elegir un medicamento del catálogo abajo.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="medicamento_id_dosis" class="form-label">
+                        Medicamento (catálogo farmacia)
+                    </label>
+                    <select id="medicamento_id_dosis"
+                            name="medicamento_id"
+                            class="form-select">
+                        <option value="">-- Opcional: usar catálogo directamente --</option>
+                        {% for med in medicamentos %}
+                            <option value="{{ med.id }}">
+                                {{ med.nombre }} - {{ med.presentacion }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label for="cantidad" class="form-label">
+                        Cantidad administrada (texto)
+                    </label>
+                    <input type="text"
+                           id="cantidad"
+                           name="cantidad"
+                           class="form-control"
+                           placeholder="1 TABLETA 500 MG"
+                           required>
+                </div>
+                <div class="col-md-3">
+                    <label for="unidades" class="form-label">
+                        Unidades de stock usadas
+                    </label>
+                    <input type="number"
+                           id="unidades"
+                           name="unidades"
+                           class="form-control"
+                           min="1"
+                           value="1">
+                    <div class="form-text">
+                        Esto se descuenta del stock del medicamento.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3 mt-3">
+                <label for="observaciones" class="form-label">
+                    Observaciones
+                </label>
+                <textarea id="observaciones"
+                          name="observaciones"
+                          class="form-control"
+                          rows="2"
+                          placeholder="Ej. Paciente toleró bien la dosis, sin eventos adversos."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Registrar dosis
+            </button>
+        </form>
+
+        {% if dosis_recientes %}
+            <h6>Últimas dosis registradas</h6>
+            <table class="table table-sm table-striped mt-2">
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Medicamento</th>
+                        <th>Cantidad</th>
+                        <th>Cuidador</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for d in dosis_recientes %}
+                    <tr>
+                        <td>{{ d.fecha_hora }}</td>
+                        <td>{{ d.medicamento.nombre }}</td>
+                        <td>{{ d.cantidad }} ({{ d.unidades }} u.)</td>
+                        <td>{{ d.cuidador.nombre }}</td>
+                        <td>{{ d.observaciones or '-' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info">
+                Aún no hay dosis registradas para este paciente.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<a href="{{ url_for('cuidadores_bp.mis_turnos') }}" class="btn btn-secondary">
+    Volver a mis turnos
+</a>
+{% endblock %}

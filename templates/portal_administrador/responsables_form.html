@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+{% set es_editar = (modo == 'editar') %}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-9">
+        <!-- Header -->
+        <div class="welcome-card text-center mb-4">
+            <div class="form-icon mb-3">
+                {% if es_editar %}
+                    ✏️
+                {% else %}
+                    ➕
+                {% endif %}
+            </div>
+            <h2 class="mb-2">
+                {% if es_editar %}
+                    Editar datos del adulto responsable
+                {% else %}
+                    Registrar adulto responsable y paciente
+                {% endif %}
+            </h2>
+            <p class="text-muted mb-0">
+                {% if es_editar %}
+                    Modifica la información del responsable
+                {% else %}
+                    Completa el formulario para registrar un nuevo responsable y su familiar
+                {% endif %}
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show custom-alert mb-4" role="alert">
+            <strong>❌ Error:</strong> {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            <!-- Sección 1: Datos del adulto responsable -->
+            <div class="welcome-card form-section mb-4">
+                <div class="section-header mb-4">
+                    <div class="section-icon">👤</div>
+                    <h4>Datos del adulto responsable</h4>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="resp_nombre" class="form-label fw-semibold">
+                            Nombre completo <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg text-uppercase"
+                               id="resp_nombre"
+                               name="{% if es_editar %}nombre{% else %}resp_nombre{% endif %}"
+                               placeholder="JUAN PÉREZ GARCÍA"
+                               value="{% if es_editar and responsable %}{{ responsable.nombre }}{% endif %}"
+                               {% if not es_editar %}required{% endif %}>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="resp_correo" class="form-label fw-semibold">
+                            Correo electrónico <span class="text-danger">*</span>
+                        </label>
+                        <input type="email"
+                               class="form-control form-control-lg"
+                               id="resp_correo"
+                               name="{% if es_editar %}correo{% else %}resp_correo{% endif %}"
+                               placeholder="correo@ejemplo.com"
+                               value="{% if es_editar and responsable %}{{ responsable.correo }}{% endif %}"
+                               {% if not es_editar %}required{% endif %}>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="resp_telefono" class="form-label fw-semibold">
+                            Teléfono
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg"
+                               id="resp_telefono"
+                               name="{% if es_editar %}telefono{% else %}resp_telefono{% endif %}"
+                               placeholder="(555) 123-4567"
+                               value="{% if es_editar and responsable %}{{ responsable.telefono }}{% endif %}">
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="resp_relacion" class="form-label fw-semibold">
+                            Relación con el paciente
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg text-uppercase"
+                               id="resp_relacion"
+                               name="{% if es_editar %}relacion{% else %}resp_relacion{% endif %}"
+                               placeholder="HIJO, NIETA, SOBRINA..."
+                               value="{% if es_editar and responsable %}{{ responsable.relacion }}{% endif %}">
+                    </div>
+
+                    <div class="col-12 mb-4">
+                        <label for="resp_direccion" class="form-label fw-semibold">
+                            Dirección
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg text-uppercase"
+                               id="resp_direccion"
+                               name="{% if es_editar %}direccion{% else %}resp_direccion{% endif %}"
+                               placeholder="CALLE, NÚMERO, COLONIA, CIUDAD"
+                               value="{% if es_editar and responsable %}{{ responsable.direccion }}{% endif %}">
+                    </div>
+                </div>
+            </div>
+
+            {% if not es_editar %}
+            <!-- Sección 2: Datos del paciente -->
+            <div class="welcome-card form-section mb-4">
+                <div class="section-header mb-4">
+                    <div class="section-icon">👴</div>
+                    <h4>Datos del paciente</h4>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="pac_nombre" class="form-label fw-semibold">
+                            Nombre del paciente <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg text-uppercase"
+                               id="pac_nombre"
+                               name="pac_nombre"
+                               placeholder="MARÍA LÓPEZ FERNÁNDEZ"
+                               required>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="pac_edad" class="form-label fw-semibold">
+                            Edad
+                        </label>
+                        <input type="number"
+                               class="form-control form-control-lg"
+                               id="pac_edad"
+                               name="pac_edad"
+                               placeholder="75"
+                               min="0">
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="pac_genero" class="form-label fw-semibold">
+                            Género
+                        </label>
+                        <select class="form-select form-select-lg" id="pac_genero" name="pac_genero">
+                            <option value="">-- Selecciona --</option>
+                            <option value="M">Masculino</option>
+                            <option value="F">Femenino</option>
+                            <option value="O">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="pac_cuarto" class="form-label fw-semibold">
+                            Habitación
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg text-uppercase"
+                               id="pac_cuarto"
+                               name="pac_cuarto"
+                               placeholder="101, 102A, etc.">
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="pac_fecha" class="form-label fw-semibold">
+                            Fecha de ingreso
+                        </label>
+                        <input type="date"
+                               class="form-control form-control-lg"
+                               id="pac_fecha"
+                               name="pac_fecha">
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="pac_estado" class="form-label fw-semibold">
+                            Estado actual
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-lg text-uppercase"
+                               id="pac_estado"
+                               name="pac_estado"
+                               placeholder="ESTABLE, EN OBSERVACIÓN, etc.">
+                    </div>
+
+                    <div class="col-12 mb-4">
+                        <label for="pac_diagnostico" class="form-label fw-semibold">
+                            Diagnóstico principal
+                        </label>
+                        <textarea class="form-control text-uppercase"
+                                  id="pac_diagnostico"
+                                  name="pac_diagnostico"
+                                  rows="3"
+                                  placeholder="DESCRIBE EL DIAGNÓSTICO PRINCIPAL DEL PACIENTE..."
+                                  style="border: 2px solid #e2e8f0; border-radius: 12px; padding: 0.75rem 1rem;"></textarea>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Nota de campos requeridos -->
+            <div class="required-note mb-4">
+                <small>
+                    <span class="text-danger">*</span> Campos obligatorios
+                </small>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-grid gap-2 mb-5">
+                <button type="submit" class="btn btn-custom btn-lg">
+                    {% if es_editar %}
+                        ✅ Guardar cambios
+                    {% else %}
+                        ✨ Registrar
+                    {% endif %}
+                </button>
+                <a href="{{ url_for('admin_bp.responsables_lista') }}" class="btn btn-outline-custom">
+                    ← Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Icono del formulario */
+    .form-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Secciones del formulario */
+    .form-section {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .section-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .section-header h4 {
+        color: #667eea;
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.3rem;
+    }
+
+    /* Texto en mayúsculas */
+    .text-uppercase {
+        text-transform: uppercase;
+    }
+
+    .text-uppercase::placeholder {
+        text-transform: none;
+    }
+
+    /* Estilos del formulario */
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label .text-danger {
+        font-weight: 700;
+    }
+
+    /* Textarea mejorado */
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    textarea.form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    /* Select mejorado */
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23667eea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    /* Nota de campos requeridos */
+    .required-note {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(220, 38, 38, 0.03) 100%);
+        border-left: 4px solid #ef4444;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .required-note small {
+        color: #4a5568;
+        font-weight: 600;
+    }
+
+    /* Alert personalizado */
+    .custom-alert {
+        border-radius: 15px;
+        border: none;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        border-left: 4px solid #ef4444;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-icon {
+            font-size: 3rem;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}

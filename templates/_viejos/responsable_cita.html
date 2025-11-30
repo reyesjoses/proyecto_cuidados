@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Agendar cita</h2>
+
+{% if mensaje %}
+    <div class="alert alert-success">
+        {{ mensaje }}
+    </div>
+
+    <a href="{{ url_for('responsable_registro') }}" class="btn btn-success mt-3">
+        Continuar con la creación de cuenta
+    </a>
+{% else %}
+    <form method="post">
+        <div class="mb-3">
+            <label for="nombre_responsable" class="form-label">Nombre del adulto responsable</label>
+            <input type="text" class="form-control" id="nombre_responsable"
+                   name="nombre_responsable" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="correo" class="form-label">Correo electrónico</label>
+            <input type="email" class="form-control" id="correo" name="correo" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="nombre_paciente" class="form-label">Nombre del familiar/paciente</label>
+            <input type="text" class="form-control" id="nombre_paciente"
+                   name="nombre_paciente" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="fecha" class="form-label">Fecha de la cita</label>
+            <input type="date" class="form-control" id="fecha" name="fecha" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="hora" class="form-label">Hora de la cita</label>
+            <input type="time" class="form-control" id="hora" name="hora" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Solicitar cita</button>
+    </form>
+{% endif %}
+{% endblock %}

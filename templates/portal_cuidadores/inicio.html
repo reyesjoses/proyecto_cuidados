@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>
+    Bienvenido, {{ session.get('usuario_nombre', 'Cuidador') }}
+</h2>
+
+<p>
+    Desde este apartado podrás consultar los turnos que te han sido asignados
+    para cada paciente durante el día.
+</p>
+
+{% if session.get('usuario_rol') == 'Cuidador' and session.get('usuario_id') %}
+    <a href="{{ url_for('cuidadores_bp.mis_turnos') }}"
+       class="btn btn-primary">
+        Ver mis turnos de hoy
+    </a>
+    <p>
+        <a href="{{ url_for('cuidadores_alarms_list') }}" class="btn btn-primary">
+            Administrar alarmas de medicación
+        </a>
+    </p>
+{% else %}
+    <div class="alert alert-warning mt-3">
+        Debes iniciar sesión como cuidador para ver tus turnos.
+    </div>
+{% endif %}
+{% endblock %}

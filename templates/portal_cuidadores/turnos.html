@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Mis turnos de hoy</h2>
+
+<p>
+    Cuidador: <strong>{{ cuidador.nombre }}</strong> ({{ cuidador.username }})<br>
+    {% if turnos %}
+        Fecha: {{ turnos[0].fecha }}
+    {% endif %}
+</p>
+{% if mensaje_turno %}
+    <div class="alert alert-warning">
+        {{ mensaje_turno }}
+    </div>
+{% endif %}
+
+
+{% if turnos %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Turno</th>
+            <th>Paciente</th>
+            <th>Responsable</th>
+            <th>Diagnóstico</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for t in turnos %}
+        <tr>
+            <td>{{ t.tipo }}</td>
+            <td>
+                {% if t.paciente %}
+                    {{ t.paciente.nombre }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if t.paciente and t.paciente.responsable %}
+                    {{ t.paciente.responsable.nombre }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if t.paciente and t.paciente.diagnostico %}
+                    {{ t.paciente.diagnostico }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if t.paciente %}
+                    <!-- Ver / actualizar estado del paciente -->
+                    <a href="{{ url_for('cuidadores_bp.paciente_estado', paciente_id=t.paciente.id) }}"
+                       class="btn btn-sm btn-primary mb-1">
+                        Ver / actualizar estado
+                    </a>
+
+                    <!-- Nuevo botón: registrar reporte clínico -->
+                    <a href="{{ url_for('cuidadores_bp.crear_reporte', turno_id=t.id) }}"
+                       class="btn btn-sm btn-outline-secondary">
+                        Registrar reporte clínico
+                    </a>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">
+    No tienes turnos asignados para hoy.
+</div>
+{% endif %}
+
+<a href="{{ url_for('pagina_principal') }}" class="btn btn-secondary mt-3">
+    Volver a la página principal
+</a>
+{% endblock %}

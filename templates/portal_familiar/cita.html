@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-7">
+        <div class="welcome-card">
+            {% if mensaje %}
+            <!-- Mensaje de éxito -->
+            <div class="text-center">
+                <div class="success-icon mb-4">
+                    ✅
+                </div>
+                <h2 class="mb-3" style="color: #22c55e; font-weight: 700;">
+                    ¡Cita solicitada!
+                </h2>
+                <div class="alert alert-success custom-alert mb-4">
+                    {{ mensaje }}
+                </div>
+                <div class="d-grid">
+                    <a href="{{ url_for('pagina_principal') }}" class="btn btn-custom btn-lg">
+                        🏠 Volver al inicio
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <!-- Formulario de cita -->
+            <div class="text-center mb-4">
+                <div class="calendar-icon mb-3">
+                    📅
+                </div>
+                <h2 class="mb-3">Agendar una cita</h2>
+                <p style="color: #718096; line-height: 1.7;">
+                    Completa los siguientes datos para solicitar una cita en la clínica
+                    <strong style="color: #667eea;">Envejecimiento Feliz</strong>.
+                </p>
+            </div>
+
+            {# Mostrar error y éxito claramente #}
+            {% if error %}
+                <div style="color: #721c24; background: #f8d7da; padding: 10px; border-radius:4px; margin-bottom:10px;">
+                    <strong>Error:</strong> {{ error }}
+                </div>
+            {% endif %}
+
+            {% if mensaje %}
+                <div style="color: #155724; background: #d4edda; padding: 10px; border-radius:4px; margin-bottom:10px;">
+                    {{ mensaje }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('solicitar_cita') }}">
+                {# Indica al backend que la solicitud puede venir de un usuario no registrado #}
+                <input type="hidden" name="anon" value="1">
+
+                {# Nota para usuarios anónimos #}
+                <div class="mb-3">
+                    <small class="text-muted">No es necesario tener una cuenta para solicitar una cita. Por favor completa los datos del responsable y del paciente.</small>
+                </div>
+                <!-- Datos del responsable -->
+                <div class="form-section mb-4">
+                    <h5 class="section-title mb-3">
+                        👤 Datos del adulto responsable
+                    </h5>
+                    
+                    <div class="mb-4">
+                        <label for="nombre_responsable" class="form-label fw-semibold">
+                            Nombre completo
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="nombre_responsable"
+                               name="nombre_responsable" 
+                               placeholder="Ej: Juan Pérez García"
+                               value="{{ request.form.nombre_responsable or '' }}"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="correo" class="form-label fw-semibold">
+                            Correo de contacto
+                        </label>
+                        <input type="email" 
+                               class="form-control form-control-lg" 
+                               id="correo"
+                               name="correo" 
+                               placeholder="correo@ejemplo.com"
+                               value="{{ request.form.correo or '' }}"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Datos del paciente -->
+                <div class="form-section mb-4">
+                    <h5 class="section-title mb-3">
+                        👴 Datos del adulto mayor
+                    </h5>
+                    
+                    <div class="mb-4">
+                        <label for="nombre_paciente" class="form-label fw-semibold">
+                            Nombre completo del adulto mayor
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="nombre_paciente"
+                               name="nombre_paciente" 
+                               placeholder="Ej: María López Fernández"
+                               value="{{ request.form.nombre_paciente or '' }}"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Fecha y hora -->
+                <div class="form-section mb-4">
+                    <h5 class="section-title mb-3">
+                        🕐 Fecha y hora preferida
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="fecha" class="form-label fw-semibold">
+                                Fecha deseada
+                            </label>
+                            <input type="date" 
+                                   class="form-control form-control-lg" 
+                                   id="fecha" 
+                                   name="fecha" 
+                                   value="{{ request.form.fecha or '' }}"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label for="hora" class="form-label fw-semibold">
+                                Hora aproximada
+                            </label>
+                            <input type="time" 
+                                   class="form-control form-control-lg" 
+                                   id="hora" 
+                                   name="hora" 
+                                   placeholder="HH:MM o H:MM AM/PM"
+                                   value="{{ request.form.hora or '' }}"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-notice mb-4">
+                    <small>
+                        💡 <strong>Nota:</strong> Nos pondremos en contacto contigo para confirmar la disponibilidad de la fecha y hora solicitadas.
+                    </small>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        ✨ Solicitar cita
+                    </button>
+                    <a href="{{ url_for('pagina_principal') }}" class="btn btn-outline-custom">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Iconos principales */
+    .calendar-icon, .success-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Secciones del formulario */
+    .form-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.03) 0%, rgba(118, 75, 162, 0.03) 100%);
+        border: 2px solid rgba(102, 126, 234, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+    }
+
+    .section-title {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    /* Estilos del formulario */
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Nota informativa */
+    .info-notice {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(102, 126, 234, 0.08) 100%);
+        border-left: 4px solid #667eea;
+        border-radius: 10px;
+        padding: 1rem;
+        color: #4a5568;
+    }
+
+    /* Alert personalizado */
+    .custom-alert {
+        border-radius: 15px;
+        border: none;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(22, 163, 74, 0.05) 100%);
+        border-left: 4px solid #22c55e;
+        color: #166534;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .calendar-icon, .success-icon {
+            font-size: 3rem;
+        }
+    }
+</style>
+{% endblock %}

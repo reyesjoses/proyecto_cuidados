@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-10">
+        <!-- Encabezado -->
+        <div class="text-center mb-4">
+            <h2 class="mb-2">📋 Reportes del paciente</h2>
+            <p class="text-muted">Historial clínico y seguimiento</p>
+        </div>
+
+        <!-- Información del paciente -->
+        <div class="patient-info-card mb-4">
+            <div class="patient-info-header">
+                <span class="patient-avatar">👤</span>
+                <div>
+                    <h4 class="mb-1">{{ paciente.nombre }} {{ paciente.apellidos }}</h4>
+                    <p class="text-muted mb-0">Información del paciente</p>
+                </div>
+            </div>
+            <div class="patient-info-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">🎂 Edad</span>
+                            <span class="info-value">{{ paciente.edad }} años</span>
+                        </div>
+                    </div>
+                    {% if paciente.sexo %}
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">⚧ Sexo</span>
+                            <span class="info-value">{{ paciente.sexo }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if paciente.responsable %}
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">👨‍👩‍👧 Responsable</span>
+                            <span class="info-value">{{ paciente.responsable.nombre }}</span>
+                            <small class="text-muted d-block">({{ paciente.responsable.username }})</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if paciente.enfermedades %}
+                <div class="mt-3 pt-3" style="border-top: 2px solid #f1f5f9;">
+                    <div class="info-item">
+                        <span class="info-label">🏥 Enfermedades / Antecedentes</span>
+                        <p class="info-value mb-0">{{ paciente.enfermedades }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sección de reportes -->
+        <div class="modern-card">
+            <div class="modern-card-header">
+                <h5 class="mb-0">📊 Historial de reportes</h5>
+                <a href="{{ url_for('admin_bp.reportes_nuevo', paciente_id=paciente.id) }}"
+                   class="btn btn-custom">
+                    ➕ Agregar reporte
+                </a>
+            </div>
+            <div class="modern-card-body">
+                {% if reportes %}
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 120px;">📅 Fecha</th>
+                                    <th style="width: 250px;">📝 Título</th>
+                                    <th>📄 Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for r in reportes %}
+                                <tr>
+                                    <td>
+                                        <span class="badge-date">{{ r.fecha }}</span>
+                                    </td>
+                                    <td>
+                                        <strong>{{ r.titulo }}</strong>
+                                    </td>
+                                    <td>{{ r.descripcion }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p class="empty-state-text">
+                            No hay reportes registrados para este paciente
+                        </p>
+                        <a href="{{ url_for('admin_bp.reportes_nuevo', paciente_id=paciente.id) }}"
+                           class="btn btn-custom mt-3">
+                            ➕ Crear primer reporte
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Botón de volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_bp.panel') }}" 
+               class="btn btn-secondary btn-lg" 
+               style="border-radius: 12px; padding: 0.75rem 2rem; background-color: #6b7280; border: none;">
+                ← Volver al panel
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tarjeta de información del paciente */
+    .patient-info-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 2px solid #e0e7ff;
+    }
+
+    .patient-info-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: white;
+    }
+
+    .patient-avatar {
+        font-size: 3rem;
+        background: rgba(255, 255, 255, 0.2);
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .patient-info-header h4 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .patient-info-header .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .patient-info-body {
+        padding: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    /* Tarjeta moderna */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .modern-card-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8fafc;
+    }
+
+    .modern-card-header h5 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .modern-card-body {
+        padding: 0;
+    }
+
+    /* Tabla moderna */
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .modern-table thead {
+        background: #f8fafc;
+    }
+
+    .modern-table th {
+        padding: 1rem 1.5rem;
+        text-align: left;
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.875rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .modern-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.2s ease;
+    }
+
+    .modern-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .modern-table td {
+        padding: 1.25rem 1.5rem;
+        color: #475569;
+        vertical-align: top;
+    }
+
+    /* Badge de fecha */
+    .badge-date {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    /* Estado vacío */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1.125rem;
+        margin-bottom: 0;
+    }
+
+    /* Botón custom */
+    .btn-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.5rem 1.25rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        font-size: 0.875rem;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .patient-info-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .modern-card-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .modern-card-header .btn-custom {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

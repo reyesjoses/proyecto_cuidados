@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-10">
+        <!-- Encabezado -->
+        <div class="text-center mb-4">
+            <h2 class="mb-2">📅 Historial de turnos del cuidador</h2>
+            <p class="text-muted">Últimos 7 días de actividad</p>
+        </div>
+
+        <!-- Información del cuidador -->
+        <div class="caregiver-info-card mb-4">
+            <div class="caregiver-info-header">
+                <span class="caregiver-avatar">👨‍⚕️</span>
+                <div>
+                    <h4 class="mb-1">{{ cuidador.nombre }}</h4>
+                    <p class="text-muted mb-0">Información del cuidador</p>
+                </div>
+            </div>
+            <div class="caregiver-info-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">📧 Correo</span>
+                            <span class="info-value">{{ cuidador.correo }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">⏰ Turno asignado</span>
+                            {% if cuidador.turno %}
+                                <span class="badge-turno badge-turno-{{ cuidador.turno|lower }}">
+                                    {{ cuidador.turno }}
+                                    {% if cuidador.turno == 'Día' %}
+                                        (6:00 - 14:00)
+                                    {% elif cuidador.turno == 'Tarde' %}
+                                        (14:00 - 22:00)
+                                    {% elif cuidador.turno == 'Noche' %}
+                                        (22:00 - 6:00)
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">Sin asignar</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <span class="info-label">👤 Usuario de acceso</span>
+                            {% if usuario_cuidador %}
+                                <span class="info-value">{{ usuario_cuidador.username }}</span>
+                            {% else %}
+                                <span class="badge-warning">No tiene cuenta creada</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de turnos -->
+        <div class="modern-card">
+            <div class="modern-card-header">
+                <h5 class="mb-0">📊 Historial de turnos</h5>
+            </div>
+            <div class="modern-card-body">
+                {% if turnos %}
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 120px;">📅 Fecha</th>
+                                    <th style="width: 150px;">⏰ Turno</th>
+                                    <th style="width: 140px;">🕐 Horario</th>
+                                    <th>❤️ Paciente</th>
+                                    <th>👨‍👩‍👧 Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for t in turnos %}
+                                <tr>
+                                    <td>
+                                        <span class="badge-date">{{ t.fecha }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-turno badge-turno-{{ t.tipo|lower }}">
+                                            {{ t.tipo }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-horario">
+                                            {% if t.tipo == 'Día' %}
+                                                🌅 6:00 - 14:00
+                                            {% elif t.tipo == 'Tarde' %}
+                                                🌆 14:00 - 22:00
+                                            {% elif t.tipo == 'Noche' %}
+                                                🌙 22:00 - 6:00
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if t.paciente %}
+                                            <strong>{{ t.paciente.nombre }} {{ t.paciente.apellidos }}</strong>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if t.paciente and t.paciente.responsable %}
+                                            {{ t.paciente.responsable.nombre }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p class="empty-state-text">
+                            No hay turnos registrados para este cuidador en los últimos 7 días
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Botón de volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_bp.cuidadores_lista') }}" 
+               class="btn btn-secondary btn-lg" 
+               style="border-radius: 12px; padding: 0.75rem 2rem; background-color: #6b7280; border: none;">
+                ← Volver a gestionar cuidadores
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tarjeta de información del cuidador */
+    .caregiver-info-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 2px solid #bae6fd;
+    }
+
+    .caregiver-info-header {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: white;
+    }
+
+    .caregiver-avatar {
+        font-size: 3rem;
+        background: rgba(255, 255, 255, 0.2);
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .caregiver-info-header h4 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .caregiver-info-header .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .caregiver-info-body {
+        padding: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    /* Tarjeta moderna */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .modern-card-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        background: #f8fafc;
+    }
+
+    .modern-card-header h5 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .modern-card-body {
+        padding: 0;
+    }
+
+    /* Tabla moderna */
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .modern-table thead {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .modern-table th {
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.813rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .modern-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+    .modern-table tbody tr:hover {
+        background: #f0f9ff;
+    }
+
+    .modern-table td {
+        padding: 1rem;
+        color: #475569;
+        vertical-align: middle;
+    }
+
+    /* Badges de turno */
+    .badge-turno {
+        display: inline-block;
+        padding: 0.4rem 0.875rem;
+        border-radius: 8px;
+        font-size: 0.813rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-turno-día {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-turno-tarde {
+        background: #fed7aa;
+        color: #9a3412;
+    }
+
+    .badge-turno-noche {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-date {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    .badge-horario {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #d1fae5;
+        color: #065f46;
+        font-size: 0.813rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-warning {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    /* Estado vacío */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1.125rem;
+        margin-bottom: 0;
+    }
+
+    /* Botón secundario */
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .caregiver-info-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .modern-table {
+            font-size: 0.875rem;
+        }
+
+        .badge-turno,
+        .badge-horario {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

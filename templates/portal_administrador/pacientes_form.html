@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-7">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">
+                        {% if modo == 'editar' %}✏️{% else %}➕{% endif %}
+                    </span>
+                </div>
+                <h2 class="mb-3">
+                    {% if modo == 'editar' %}
+                        Editar paciente
+                    {% else %}
+                        Registrar nuevo paciente
+                    {% endif %}
+                </h2>
+                <p class="text-muted">
+                    {% if modo == 'editar' %}
+                        Actualiza la información del paciente
+                    {% else %}
+                        Completa los datos del nuevo paciente
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="nombre" class="form-label fw-semibold">👤 Nombre*</label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="nombre" 
+                               name="nombre"
+                               placeholder="Ingresa el nombre"
+                               value="{{ paciente.nombre if paciente else '' }}" 
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="apellidos" class="form-label fw-semibold">👤 Apellidos*</label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="apellidos" 
+                               name="apellidos"
+                               placeholder="Ingresa los apellidos"
+                               value="{{ paciente.apellidos if paciente else '' }}" 
+                               required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="edad" class="form-label fw-semibold">🎂 Edad (años)*</label>
+                        <input type="number" 
+                               class="form-control form-control-lg" 
+                               id="edad" 
+                               name="edad" 
+                               min="0"
+                               placeholder="Ej: 25"
+                               value="{{ paciente.edad if paciente else '' }}" 
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="sexo" class="form-label fw-semibold">⚧ Sexo</label>
+                        <select class="form-select form-control-lg" id="sexo" name="sexo">
+                            <option value="" {% if not paciente or not paciente.sexo %}selected{% endif %}>No especificado</option>
+                            <option value="Masculino" {% if paciente and paciente.sexo == 'Masculino' %}selected{% endif %}>Masculino</option>
+                            <option value="Femenino" {% if paciente and paciente.sexo == 'Femenino' %}selected{% endif %}>Femenino</option>
+                            <option value="Otro" {% if paciente and paciente.sexo == 'Otro' %}selected{% endif %}>Otro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="enfermedades" class="form-label fw-semibold">🏥 Enfermedades / Antecedentes</label>
+                    <textarea class="form-control form-control-lg" 
+                              id="enfermedades" 
+                              name="enfermedades" 
+                              rows="4"
+                              placeholder="Describe las enfermedades o antecedentes médicos relevantes...">{{ paciente.enfermedades if paciente else '' }}</textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="adulto_responsable" class="form-label fw-semibold">👨‍👩‍👧 Adulto responsable*</label>
+                    <select class="form-select form-control-lg js-select-buscable"
+                            id="adulto_responsable"
+                            name="adulto_responsable"
+                            required>
+                        <option value="">-- Selecciona un responsable --</option>
+                        {% for r in responsables %}
+                            <option value="{{ r.id }}" {% if paciente and paciente.responsable_id == r.id %}selected{% endif %}>
+                                {{ r.nombre }}{% if r.correo %} ({{ r.correo }}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                        💡 Empieza a escribir el nombre o correo para filtrar la lista
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        {% if modo == 'editar' %}💾 Guardar cambios{% else %}➕ Registrar paciente{% endif %}
+                    </button>
+                    <a href="{{ url_for('admin_bp.panel') }}" 
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos adicionales para el formulario */
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23667eea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Select buscable mejorado */
+    .js-select-buscable {
+        cursor: pointer;
+    }
+
+    .js-select-buscable option {
+        padding: 0.75rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .row > div[class*="col-md"] {
+            margin-bottom: 1rem !important;
+        }
+    }
+</style>
+
+<script>
+    // Script simple para hacer el select más interactivo
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectBuscable = document.querySelector('.js-select-buscable');
+        if (selectBuscable) {
+            // Agregar evento para resaltar cuando se abre
+            selectBuscable.addEventListener('focus', function() {
+                this.style.borderColor = '#667eea';
+            });
+            
+            selectBuscable.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.style.borderColor = '#e2e8f0';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

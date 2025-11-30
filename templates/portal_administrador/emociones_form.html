@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">
+                        {% if modo == 'editar' %}✏️{% else %}😊{% endif %}
+                    </span>
+                </div>
+                <h2 class="mb-3">
+                    {% if modo == 'editar' %}
+                        Editar emoción
+                    {% else %}
+                        Registrar emoción
+                    {% endif %}
+                </h2>
+                <p class="text-muted">
+                    {% if modo == 'editar' %}
+                        Actualiza la información de la emoción
+                    {% else %}
+                        Agrega una nueva emoción al catálogo
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form method="post">
+                <div class="mb-4">
+                    <label for="nombre" class="form-label fw-semibold">😊 Nombre de la emoción*</label>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="nombre"
+                           name="nombre"
+                           style="text-transform: uppercase;"
+                           placeholder="Ej: ALEGRÍA, TRISTEZA, ANSIEDAD"
+                           value="{{ emocion.nombre if emocion else '' }}"
+                           required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="categoria" class="form-label fw-semibold">📂 Categoría</label>
+                        <select id="categoria" name="categoria" class="form-select form-control-lg">
+                            <option value="">-- Selecciona (opcional) --</option>
+                            {% set cat = emocion.categoria if emocion and emocion.categoria else '' %}
+                            <option value="POSITIVA" {% if cat == 'POSITIVA' %}selected{% endif %}>✅ POSITIVA</option>
+                            <option value="NEGATIVA" {% if cat == 'NEGATIVA' %}selected{% endif %}>❌ NEGATIVA</option>
+                            <option value="MIXTA" {% if cat == 'MIXTA' %}selected{% endif %}>🔀 MIXTA</option>
+                            <option value="NEUTRA" {% if cat == 'NEUTRA' %}selected{% endif %}>⚪ NEUTRA</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="nivel" class="form-label fw-semibold">📊 Nivel típico</label>
+                        <select id="nivel" name="nivel" class="form-select form-control-lg">
+                            <option value="">-- Selecciona (opcional) --</option>
+                            {% set niv = emocion.nivel if emocion and emocion.nivel else '' %}
+                            <option value="LEVE" {% if niv == 'LEVE' %}selected{% endif %}>🟢 LEVE</option>
+                            <option value="MODERADA" {% if niv == 'MODERADA' %}selected{% endif %}>🟡 MODERADA</option>
+                            <option value="SEVERA" {% if niv == 'SEVERA' %}selected{% endif %}>🔴 SEVERA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="descripcion" class="form-label fw-semibold">📝 Descripción</label>
+                    <textarea id="descripcion"
+                              name="descripcion"
+                              class="form-control form-control-lg"
+                              rows="4"
+                              placeholder="Ej: Se observa desanimado, con llanto fácil y poco interés en actividades...">{{ emocion.descripcion if emocion else '' }}</textarea>
+                    <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                        💡 Describe las características observables de esta emoción
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        {% if modo == 'editar' %}💾 Guardar cambios{% else %}➕ Registrar emoción{% endif %}
+                    </button>
+                    <a href="{{ url_for('emociones_bp.emociones_lista') }}"
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <!-- Info adicional -->
+            <div class="info-box mt-4">
+                <div class="info-box-header">
+                    💡 Guía de categorías
+                </div>
+                <div class="info-box-body">
+                    <div class="category-guide">
+                        <div class="category-item">
+                            <span class="category-badge category-positive">✅ POSITIVA</span>
+                            <span class="category-desc">Alegría, amor, gratitud</span>
+                        </div>
+                        <div class="category-item">
+                            <span class="category-badge category-negative">❌ NEGATIVA</span>
+                            <span class="category-desc">Tristeza, miedo, enojo</span>
+                        </div>
+                        <div class="category-item">
+                            <span class="category-badge category-mixed">🔀 MIXTA</span>
+                            <span class="category-desc">Sorpresa, nostalgia</span>
+                        </div>
+                        <div class="category-item">
+                            <span class="category-badge category-neutral">⚪ NEUTRA</span>
+                            <span class="category-desc">Calma, indiferencia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos adicionales para el formulario */
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23667eea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+    /* Inputs en mayúsculas */
+    input[style*="text-transform: uppercase"] {
+        font-weight: 500;
+    }
+
+    /* Caja de información */
+    .info-box {
+        background: white;
+        border: 2px solid #e0e7ff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .info-box-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .info-box-body {
+        padding: 1rem;
+    }
+
+    /* Guía de categorías */
+    .category-guide {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .category-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.813rem;
+        font-weight: 600;
+        min-width: 120px;
+        text-align: center;
+    }
+
+    .category-positive {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .category-negative {
+        background: #fecaca;
+        color: #991b1b;
+    }
+
+    .category-mixed {
+        background: #fed7aa;
+        color: #9a3412;
+    }
+
+    .category-neutral {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .category-desc {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .row > div[class*="col-md"] {
+            margin-bottom: 1rem !important;
+        }
+
+        .category-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .category-badge {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

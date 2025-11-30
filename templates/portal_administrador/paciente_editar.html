@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-10 col-lg-9">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">✏️</span>
+                </div>
+                <h2 class="mb-3">Actualizar información</h2>
+                <p class="text-muted">Paciente y adulto responsable</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form method="post">
+                <!-- Sección: Adulto responsable -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h4>👨‍👩‍👧 Datos del adulto responsable (familiar)</h4>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="resp_nombre" class="form-label fw-semibold">👤 Nombre completo</label>
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   id="resp_nombre"
+                                   name="resp_nombre"
+                                   style="text-transform: uppercase;"
+                                   placeholder="Nombre del responsable"
+                                   value="{{ responsable.nombre if responsable else '' }}">
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label for="resp_correo" class="form-label fw-semibold">📧 Correo electrónico</label>
+                            <input type="email"
+                                   class="form-control form-control-lg"
+                                   id="resp_correo"
+                                   name="resp_correo"
+                                   placeholder="correo@ejemplo.com"
+                                   value="{{ responsable.correo if responsable else '' }}">
+                            <div class="form-text" style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                                💡 Si cambias el correo, será el que use para activar/iniciar sesión
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="resp_telefono" class="form-label fw-semibold">📱 Teléfono</label>
+                            <input type="tel"
+                                   class="form-control form-control-lg"
+                                   id="resp_telefono"
+                                   name="resp_telefono"
+                                   placeholder="Ej: 5551234567"
+                                   value="{{ responsable.telefono if responsable else '' }}">
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label for="resp_relacion" class="form-label fw-semibold">🔗 Relación con el paciente</label>
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   id="resp_relacion"
+                                   name="resp_relacion"
+                                   style="text-transform: uppercase;"
+                                   placeholder="Ej: PADRE, MADRE, HIJO"
+                                   value="{{ responsable.relacion if responsable else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="resp_direccion" class="form-label fw-semibold">🏠 Dirección</label>
+                        <input type="text"
+                               class="form-control form-control-lg"
+                               id="resp_direccion"
+                               name="resp_direccion"
+                               style="text-transform: uppercase;"
+                               placeholder="Dirección completa"
+                               value="{{ responsable.direccion if responsable else '' }}">
+                    </div>
+                </div>
+
+                <hr style="border: 2px solid #e2e8f0; margin: 2rem 0;">
+
+                <!-- Sección: Paciente -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h4>❤️ Datos del paciente</h4>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8 mb-4">
+                            <label for="pac_nombre" class="form-label fw-semibold">👤 Nombre del paciente*</label>
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   id="pac_nombre"
+                                   name="pac_nombre"
+                                   style="text-transform: uppercase;"
+                                   placeholder="Nombre completo"
+                                   value="{{ paciente.nombre }}"
+                                   required>
+                        </div>
+
+                        <div class="col-md-4 mb-4">
+                            <label for="pac_edad" class="form-label fw-semibold">🎂 Edad</label>
+                            <input type="number"
+                                   class="form-control form-control-lg"
+                                   id="pac_edad"
+                                   name="pac_edad"
+                                   min="0"
+                                   placeholder="Ej: 25"
+                                   value="{{ paciente.edad if paciente.edad is not none else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <label for="pac_genero" class="form-label fw-semibold">⚧ Género</label>
+                            <select id="pac_genero" name="pac_genero" class="form-select form-control-lg">
+                                <option value="" {% if not paciente.genero %}selected{% endif %}>-- Selecciona --</option>
+                                <option value="F" {% if paciente.genero == 'F' %}selected{% endif %}>Femenino</option>
+                                <option value="M" {% if paciente.genero == 'M' %}selected{% endif %}>Masculino</option>
+                                <option value="O" {% if paciente.genero == 'O' %}selected{% endif %}>Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-4">
+                            <label for="pac_cuarto" class="form-label fw-semibold">🚪 Cuarto asignado</label>
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   id="pac_cuarto"
+                                   name="pac_cuarto"
+                                   style="text-transform: uppercase;"
+                                   placeholder="Ej: 101"
+                                   value="{{ paciente.cuarto or '' }}">
+                        </div>
+
+                        <div class="col-md-4 mb-4">
+                            <label for="pac_fecha" class="form-label fw-semibold">📅 Fecha de ingreso</label>
+                            <input type="date"
+                                   class="form-control form-control-lg"
+                                   id="pac_fecha"
+                                   name="pac_fecha"
+                                   value="{{ paciente.fecha_ingreso or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="pac_diagnostico" class="form-label fw-semibold">🏥 Diagnóstico / Padecimientos</label>
+                        <textarea class="form-control form-control-lg"
+                                  id="pac_diagnostico"
+                                  name="pac_diagnostico"
+                                  rows="4"
+                                  style="text-transform: uppercase;"
+                                  placeholder="Describe el diagnóstico o padecimientos...">{{ paciente.diagnostico or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="pac_estado" class="form-label fw-semibold">📊 Estado general</label>
+                        <input type="text"
+                               class="form-control form-control-lg"
+                               id="pac_estado"
+                               name="pac_estado"
+                               style="text-transform: uppercase;"
+                               placeholder="Ej: ESTABLE, EN OBSERVACIÓN"
+                               value="{{ paciente.estado or '' }}">
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        💾 Guardar cambios
+                    </button>
+                    <a href="{{ url_for('admin_bp.paciente_ver', paciente_id=paciente.id) }}"
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar y volver al perfil
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos adicionales para el formulario */
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23667eea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+    /* Secciones del formulario */
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .form-section-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 3px solid #e0e7ff;
+    }
+
+    .form-section-header h4 {
+        color: #1e293b;
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Inputs en mayúsculas */
+    input[style*="text-transform: uppercase"],
+    textarea[style*="text-transform: uppercase"] {
+        font-weight: 500;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .row > div[class*="col-md"] {
+            margin-bottom: 1rem !important;
+        }
+
+        .form-section-header h4 {
+            font-size: 1.25rem;
+        }
+    }
+</style>
+{% endblock %}

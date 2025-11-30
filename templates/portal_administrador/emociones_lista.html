@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-11">
+        <!-- Encabezado -->
+        <div class="page-header mb-4">
+            <div>
+                <h2 class="mb-2">😊 Catálogo de emociones</h2>
+                <p class="text-muted mb-0">Gestión de estados emocionales para reportes</p>
+            </div>
+            <a href="{{ url_for('emociones_bp.emociones_nueva') }}" class="btn btn-custom btn-lg">
+                ➕ Registrar emoción
+            </a>
+        </div>
+
+        <!-- BUSCADOR -->
+        <div class="search-card mb-4">
+            <form method="get" class="search-form">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text"
+                           name="q"
+                           class="search-input"
+                           placeholder="Buscar por nombre, categoría o descripción..."
+                           value="{{ q or '' }}">
+                </div>
+                <button type="submit" class="btn btn-custom">
+                    Buscar
+                </button>
+                <a href="{{ url_for('emociones_bp.emociones_lista') }}"
+                   class="btn btn-outline-secondary">
+                    🔄 Limpiar
+                </a>
+            </form>
+        </div>
+
+        <!-- LISTA DE EMOCIONES -->
+        <div class="modern-card">
+            <div class="modern-card-body">
+                {% if emociones %}
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>😊 Nombre</th>
+                                    <th>📂 Categoría</th>
+                                    <th style="width: 120px;">📊 Nivel</th>
+                                    <th>📝 Descripción</th>
+                                    <th style="width: 200px;">⚙️ Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for e in emociones %}
+                                <tr>
+                                    <td>
+                                        <strong class="emotion-name">{{ e.nombre }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if e.categoria %}
+                                            <span class="badge-categoria">{{ e.categoria }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if e.nivel %}
+                                            {% if e.nivel == 'Alto' or e.nivel == 'Intenso' %}
+                                                <span class="badge-nivel-alto">{{ e.nivel }}</span>
+                                            {% elif e.nivel == 'Medio' or e.nivel == 'Moderado' %}
+                                                <span class="badge-nivel-medio">{{ e.nivel }}</span>
+                                            {% elif e.nivel == 'Bajo' or e.nivel == 'Leve' %}
+                                                <span class="badge-nivel-bajo">{{ e.nivel }}</span>
+                                            {% else %}
+                                                <span class="badge-nivel-default">{{ e.nivel }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="emotion-description">{{ e.descripcion or '-' }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('emociones_bp.emociones_editar', emocion_id=e.id) }}"
+                                           class="btn-action btn-action-edit">
+                                            ✏️ Editar
+                                        </a>
+                                        <a href="{{ url_for('emociones_bp.emociones_eliminar', emocion_id=e.id) }}"
+                                           class="btn-action btn-action-delete">
+                                            🗑️ Eliminar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">😊</div>
+                        <p class="empty-state-text">
+                            No hay emociones registradas en el catálogo
+                        </p>
+                        <a href="{{ url_for('emociones_bp.emociones_nueva') }}" class="btn btn-custom mt-3">
+                            ➕ Registrar primera emoción
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Botón de volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_bp.panel') }}" 
+               class="btn btn-secondary btn-lg" 
+               style="border-radius: 12px; padding: 0.75rem 2rem; background-color: #6b7280; border: none;">
+                ← Volver al panel
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Encabezado de página */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 2px solid #fef3c7;
+    }
+
+    .page-header h2 {
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+    }
+
+    /* Tarjeta de búsqueda */
+    .search-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-form {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .search-input-wrapper {
+        flex: 1;
+        position: relative;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.25rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+    }
+
+    /* Tarjeta moderna */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .modern-card-body {
+        padding: 0;
+    }
+
+    /* Tabla moderna */
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .modern-table thead {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .modern-table th {
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.813rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .modern-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+    .modern-table tbody tr:hover {
+        background: #fef3c7;
+    }
+
+    .modern-table td {
+        padding: 1rem;
+        color: #475569;
+        vertical-align: middle;
+    }
+
+    /* Nombre de emoción */
+    .emotion-name {
+        color: #f59e0b;
+        font-size: 1rem;
+    }
+
+    .emotion-description {
+        color: #64748b;
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    /* Badges */
+    .badge-categoria {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    .badge-nivel-alto {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #fecaca;
+        color: #991b1b;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    .badge-nivel-medio {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #fed7aa;
+        color: #9a3412;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    .badge-nivel-bajo {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #d1fae5;
+        color: #065f46;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    .badge-nivel-default {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        background: #e2e8f0;
+        color: #475569;
+        font-size: 0.813rem;
+        font-weight: 600;
+    }
+
+    /* Botones de acción */
+    .btn-action {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.813rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: 2px solid;
+        margin-right: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .btn-action-edit {
+        background: white;
+        color: #667eea;
+        border-color: #667eea;
+    }
+
+    .btn-action-edit:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-action-delete {
+        background: white;
+        color: #dc2626;
+        border-color: #dc2626;
+    }
+
+    .btn-action-delete:hover {
+        background: #dc2626;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Estado vacío */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1.125rem;
+        margin-bottom: 0;
+    }
+
+    /* Botón custom */
+    .btn-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-outline-secondary {
+        border: 2px solid #e2e8f0;
+        color: #64748b;
+        background: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        color: #475569;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .page-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-form .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .btn-action {
+            display: block;
+            margin-bottom: 0.25rem;
+            margin-right: 0;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Estado del paciente: {{ paciente.nombre }}</h2>
+
+{% if cuidador %}
+<p class="text-muted">
+    Cuidador: {{ cuidador.nombre }} ({{ cuidador.username }})
+</p>
+{% endif %}
+
+<!-- 🔹 BOTÓN NUEVO: Tratamiento y medicamentos -->
+<a href="{{ url_for('cuidadores_bp.tratamiento_paciente', paciente_id=paciente.id) }}"
+   class="btn btn-outline-primary mb-3">
+    Ver / editar tratamiento y medicamentos
+</a>
+
+<p>
+    Aquí puedes ver y actualizar el estado del paciente.
+</p>
+
+<form method="post">
+    <div class="mb-3">
+        <label for="estado" class="form-label">Estado actual</label>
+        <textarea id="estado"
+                  name="estado"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Ej.: Paciente estable, TA 120/80, sin dolor, se alimentó adecuadamente.">{{ paciente.estado or "" }}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label for="notas" class="form-label">Notas del turno</label>
+        <textarea id="notas"
+                  name="notas"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Incidentes, cambios de conducta, respuesta a medicamento, etc."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Guardar estado
+    </button>
+</form>
+
+<a href="{{ url_for('cuidadores_bp.mis_turnos') }}" class="btn btn-secondary mt-3">
+    Volver a mis turnos
+</a>
+{% endblock %}

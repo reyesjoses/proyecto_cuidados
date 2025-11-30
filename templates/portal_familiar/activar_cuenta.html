@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="welcome-card">
+            <div class="text-center mb-4">
+                <div class="activation-icon mb-3">
+                    👨‍👩‍👧
+                </div>
+                <h2 class="mb-3">Activar mi cuenta de Adulto responsable</h2>
+                <p style="color: #718096; line-height: 1.7;">
+                    Si ya acudiste a la clínica y el administrador registró tus datos,
+                    escribe el <strong style="color: #667eea;">correo electrónico</strong> que diste en la clínica
+                    y crea tu contraseña para usar el portal.
+                </p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show custom-alert" role="alert">
+                <strong>❌ Error:</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            {% if exito %}
+            <div class="alert alert-success custom-alert text-center" role="alert">
+                <div class="mb-3" style="font-size: 3rem;">✅</div>
+                <h5 class="mb-2">¡Cuenta activada exitosamente!</h5>
+                <p class="mb-0">{{ exito }}</p>
+            </div>
+            <div class="d-grid mt-4">
+                <a href="{{ url_for('login') }}" class="btn btn-custom btn-lg">
+                    🔑 Ir a iniciar sesión
+                </a>
+            </div>
+            {% else %}
+            <form method="post">
+                <div class="mb-4">
+                    <label for="correo" class="form-label fw-semibold">
+                        📧 Correo registrado en la clínica
+                    </label>
+                    <input type="email" 
+                           class="form-control form-control-lg" 
+                           id="correo" 
+                           name="correo" 
+                           placeholder="tucorreo@ejemplo.com"
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">
+                        🔒 Nueva contraseña
+                    </label>
+                    <input type="password" 
+                           class="form-control form-control-lg" 
+                           id="password" 
+                           name="password" 
+                           placeholder="Mínimo 8 caracteres"
+                           required>
+                    <div class="form-text" style="color: #718096; margin-top: 0.5rem;">
+                        💡 Usa al menos 8 caracteres para mayor seguridad.
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password2" class="form-label fw-semibold">
+                        🔒 Confirmar contraseña
+                    </label>
+                    <input type="password" 
+                           class="form-control form-control-lg" 
+                           id="password2" 
+                           name="password2" 
+                           placeholder="Repite tu contraseña"
+                           required>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-custom btn-lg">
+                        ✨ Guardar contraseña
+                    </button>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-custom">
+                        ← Volver al inicio de sesión
+                    </a>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Icono de activación */
+    .activation-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Estilos del formulario */
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Alerts personalizados */
+    .custom-alert {
+        border-radius: 15px;
+        border: none;
+        padding: 1.25rem;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        border-left: 4px solid #ef4444;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(22, 163, 74, 0.05) 100%);
+        border-left: 4px solid #22c55e;
+        color: #166534;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .activation-icon {
+            font-size: 3rem;
+        }
+    }
+</style>
+{% endblock %}

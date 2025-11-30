@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h2>Registrar reporte clínico</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">
+            Paciente: {{ paciente.nombre }}
+        </h5>
+        <p class="card-text">
+            Turno: {{ turno.tipo }}<br>
+            Fecha: {{ turno.fecha }}
+        </p>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if mensaje %}
+<div class="alert alert-success">
+    {{ mensaje }}
+</div>
+{% endif %}
+
+<form method="post" class="mt-3">
+    <div class="mb-3">
+        <label for="estado_salud" class="form-label">
+            Estado de salud del paciente
+        </label>
+        <textarea id="estado_salud"
+                  name="estado_salud"
+                  class="form-control"
+                  rows="3"
+                  required>{{ request.form.estado_salud or '' }}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label for="emocion_id" class="form-label">
+            Estado emocional (catálogo)
+        </label>
+        <select id="emocion_id" name="emocion_id" class="form-select">
+            <option value="">-- Selecciona una emoción --</option>
+            {% for emo in emociones %}
+                <option value="{{ emo.id }}"
+                    {% if request.form.emocion_id == emo.id|string %}selected{% endif %}>
+                    {{ emo.nombre }} ({{ emo.categoria }}{% if emo.nivel %} - {{ emo.nivel }}{% endif %})
+                </option>
+            {% endfor %}
+        </select>
+        <div class="form-text">
+            Selecciona la emoción que mejor describe el estado emocional del paciente.
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="descripcion" class="form-label">
+            Descripción / incidentes del turno
+        </label>
+        <textarea id="descripcion"
+                  name="descripcion"
+                  class="form-control"
+                  rows="4">{{ request.form.descripcion or '' }}</textarea>
+        <div class="form-text">
+            Puedes registrar incidentes, cambios de conducta, caídas, molestias, etc.
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Guardar reporte
+    </button>
+
+    <a href="{{ url_for('cuidadores_bp.mis_turnos') }}"
+       class="btn btn-secondary ms-2">
+        Volver a mis turnos
+    </a>
+</form>
+
+{% endblock %}

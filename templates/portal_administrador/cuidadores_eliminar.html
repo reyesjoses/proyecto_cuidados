@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="welcome-card">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <span style="font-size: 3rem;">⚠️</span>
+                </div>
+                <h2 class="mb-3">Eliminar cuidador</h2>
+                <p class="text-muted">Esta acción no se puede deshacer</p>
+            </div>
+
+            <!-- Alerta de confirmación -->
+            <div class="alert alert-warning" role="alert" style="border-radius: 12px; border: 2px solid #fbbf24; background-color: #fef3c7;">
+                <div class="d-flex align-items-start gap-2">
+                    <span style="font-size: 1.5rem;">👤</span>
+                    <div style="flex: 1;">
+                        <p class="mb-2" style="color: #92400e;">
+                            ¿Estás seguro de que quieres eliminar este cuidador?
+                        </p>
+                        <div class="cuidador-info">
+                            <strong style="color: #78350f; font-size: 1.25rem;">{{ cuidador.nombre }}</strong>
+                            {% if cuidador.correo %}
+                            <p class="mb-0 mt-1" style="color: #92400e; font-size: 0.875rem;">
+                                📧 Correo: <strong>{{ cuidador.correo }}</strong>
+                            </p>
+                            {% endif %}
+                            {% if cuidador.telefono %}
+                            <p class="mb-0 mt-1" style="color: #92400e; font-size: 0.875rem;">
+                                📱 Teléfono: <strong>{{ cuidador.telefono }}</strong>
+                            </p>
+                            {% endif %}
+                            {% if cuidador.turno %}
+                            <p class="mb-0 mt-1" style="color: #92400e; font-size: 0.875rem;">
+                                🕐 Turno: <strong>{{ cuidador.turno }}</strong>
+                            </p>
+                            {% endif %}
+                        </div>
+                        <hr style="border-color: #fbbf24; margin: 0.75rem 0;">
+                        <small style="color: #92400e;">
+                            <strong>⚠️ Advertencia:</strong> Esta acción eliminará permanentemente al cuidador y sus datos asociados.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerta de error -->
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 12px; border: none; margin-top: 1rem;">
+                <strong>¡Error!</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <!-- Formulario de confirmación -->
+            <form method="post" class="mt-4">
+                <div class="verification-box mb-4">
+                    <div class="verification-header">
+                        🔐 Verificación de identidad
+                    </div>
+                    <div class="verification-content">
+                        <p class="mb-3" style="color: #4a5568; font-size: 0.875rem;">
+                            Por seguridad, confirma tus credenciales de administrador:
+                        </p>
+
+                        <!-- Usuario administrador -->
+                        <div class="mb-3">
+                            <label for="admin_usuario" class="form-label fw-semibold">👤 Usuario de administrador</label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="admin_usuario"
+                                   name="admin_usuario" 
+                                   placeholder="Ingresa tu usuario"
+                                   autocomplete="username"
+                                   required>
+                        </div>
+
+                        <!-- Contraseña administrador -->
+                        <div class="mb-3">
+                            <label for="admin_password" class="form-label fw-semibold">🔑 Contraseña de administrador</label>
+                            <input type="password" 
+                                   class="form-control form-control-lg" 
+                                   id="admin_password"
+                                   name="admin_password" 
+                                   placeholder="Ingresa tu contraseña"
+                                   autocomplete="current-password"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-danger btn-lg" style="border-radius: 12px; padding: 0.75rem 1rem;">
+                        🗑️ Sí, eliminar cuidador
+                    </button>
+                    <a href="{{ url_for('admin_bp.panel') }}" 
+                       class="btn btn-secondary btn-lg" 
+                       style="border-radius: 12px; padding: 0.75rem 1rem; background-color: #6b7280; border: none;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <!-- Mensaje informativo -->
+            <div class="text-center mt-4">
+                <small class="text-muted" style="font-size: 0.875rem;">
+                    💡 Tip: Si solo quieres actualizar la información, usa la opción "Editar"
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Información del cuidador */
+    .cuidador-info {
+        background: rgba(255, 255, 255, 0.5);
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-top: 0.75rem;
+    }
+
+    /* Caja de verificación */
+    .verification-box {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .verification-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .verification-content {
+        padding: 1rem;
+    }
+
+    /* Estilos del formulario */
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Alertas */
+    .alert {
+        border-radius: 12px;
+        border: none;
+    }
+
+    /* Botón de peligro */
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        border: none;
+    }
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    /* Animación de advertencia sutil */
+    .alert-warning {
+        animation: pulse-warning 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-warning {
+        0%, 100% {
+            border-color: #fbbf24;
+        }
+        50% {
+            border-color: #f59e0b;
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .cuidador-info {
+            font-size: 0.875rem;
+        }
+
+        .verification-content {
+            padding: 0.75rem;
+        }
+
+        .form-control {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-10">
+        <!-- Header del portal -->
+        <div class="welcome-card text-center mb-5">
+            <div class="portal-icon mb-3">
+                👨‍👩‍👧
+            </div>
+            <h2 class="mb-3">Portal familiar</h2>
+            <p class="lead mb-0" style="color: #718096; line-height: 1.8;">
+                Bienvenido al portal del adulto responsable.
+                Desde aquí podrás solicitar una cita para la valoración de tu familiar
+                y, cuando tengas tu cuenta activa, consultar información relevante.
+            </p>
+        </div>
+
+        <!-- Opciones del portal -->
+        <div class="row g-4">
+            <!-- Solicitar cita -->
+            <div class="col-md-6">
+                <div class="welcome-card portal-option h-100">
+                    <div class="option-icon mb-3">
+                        📅
+                    </div>
+                    <h4 style="color: #667eea; font-weight: 700; margin-bottom: 1rem;">
+                        Solicitar cita
+                    </h4>
+                    <p style="color: #4a5568; line-height: 1.7; margin-bottom: 2rem;">
+                        Agenda una cita para la valoración inicial de tu familiar
+                        en nuestra clínica. Te contactaremos para confirmar.
+                    </p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('adulto_responsable_bp.cita') }}" class="btn btn-custom btn-lg">
+                            ✨ Agendar ahora
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activar cuenta -->
+            <div class="col-md-6">
+                <div class="welcome-card portal-option h-100">
+                    <div class="option-icon mb-3">
+                        🔐
+                    </div>
+                    <h4 style="color: #667eea; font-weight: 700; margin-bottom: 1rem;">
+                        Activar mi cuenta
+                    </h4>
+                    <p style="color: #4a5568; line-height: 1.7; margin-bottom: 2rem;">
+                        Si ya registraste tu correo en la clínica, activa tu cuenta
+                        para acceder a toda la información de tu familiar.
+                    </p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('adulto_responsable_bp.activar_cuenta') }}" class="btn btn-outline-custom btn-lg">
+                            🚀 Activar cuenta
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="info-card">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="font-size: 2.5rem;">💡</div>
+                        <div>
+                            <h5 style="color: #667eea; font-weight: 700; margin-bottom: 0.5rem;">
+                                ¿Necesitas ayuda?
+                            </h5>
+                            <p style="color: #4a5568; margin-bottom: 0; line-height: 1.6;">
+                                Si tienes dudas sobre el proceso o necesitas asistencia, no dudes en contactar
+                                directamente con la clínica. Estamos aquí para ayudarte en cada paso.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón volver -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('pagina_principal') }}" class="btn btn-link-custom">
+                ← Volver al inicio
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Icono del portal */
+    .portal-icon {
+        font-size: 4.5rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Iconos de opciones */
+    .option-icon {
+        font-size: 3.5rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 10px rgba(102, 126, 234, 0.2));
+    }
+
+    /* Cards de opciones con hover */
+    .portal-option {
+        transition: all 0.3s ease;
+        cursor: default;
+        text-align: center;
+    }
+
+    .portal-option:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .portal-option:hover .option-icon {
+        transform: scale(1.15);
+        transition: transform 0.3s ease;
+    }
+
+    /* Card informativa */
+    .info-card {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border: 2px solid rgba(102, 126, 234, 0.15);
+        border-radius: 20px;
+        padding: 2rem;
+        backdrop-filter: blur(10px);
+        animation: fadeInUp 0.8s ease;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Botón link personalizado */
+    .btn-link-custom {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        display: inline-block;
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .btn-link-custom:hover {
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateX(-5px);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .portal-icon {
+            font-size: 3.5rem;
+        }
+
+        .option-icon {
+            font-size: 2.5rem;
+        }
+
+        .info-card {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

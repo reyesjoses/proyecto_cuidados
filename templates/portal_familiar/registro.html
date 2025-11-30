@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-9">
+        <!-- Header -->
+        <div class="welcome-card text-center mb-4">
+            <div class="form-icon mb-3">
+                📝
+            </div>
+            <h2 class="mb-2">Crear cuenta de Adulto responsable</h2>
+            <p class="text-muted mb-0">Completa el formulario para registrarte en el sistema</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show custom-alert mb-4" role="alert">
+            <strong>❌ Error:</strong> {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            <!-- Sección 1: Datos del adulto responsable -->
+            <div class="welcome-card form-section mb-4">
+                <div class="section-header mb-4">
+                    <div class="section-icon">👤</div>
+                    <h4>Datos del adulto responsable</h4>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="nombre" class="form-label fw-semibold">
+                            Nombre completo <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="nombre" 
+                               name="nombre" 
+                               placeholder="Ej: Juan Pérez García"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="correo" class="form-label fw-semibold">
+                            Correo electrónico <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" 
+                               class="form-control form-control-lg" 
+                               id="correo" 
+                               name="correo" 
+                               placeholder="correo@ejemplo.com"
+                               required>
+                    </div>
+
+                    <div class="col-md-8 mb-4">
+                        <label for="direccion" class="form-label fw-semibold">
+                            Dirección <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="direccion" 
+                               name="direccion" 
+                               placeholder="Calle, número, colonia, ciudad"
+                               required>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="telefono" class="form-label fw-semibold">
+                            Teléfono
+                        </label>
+                        <input type="tel" 
+                               class="form-control form-control-lg" 
+                               id="telefono" 
+                               name="telefono"
+                               placeholder="(555) 123-4567">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Datos de la cuenta -->
+            <div class="welcome-card form-section mb-4">
+                <div class="section-header mb-4">
+                    <div class="section-icon">🔐</div>
+                    <h4>Datos de la cuenta</h4>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="usuario" class="form-label fw-semibold">
+                            Nombre de usuario <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="usuario" 
+                               name="usuario" 
+                               placeholder="usuario123"
+                               required>
+                        <div class="form-hint">
+                            💡 Mínimo 8 caracteres, solo letras y números.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="password" class="form-label fw-semibold">
+                            Contraseña <span class="text-danger">*</span>
+                        </label>
+                        <input type="password" 
+                               class="form-control form-control-lg" 
+                               id="password" 
+                               name="password" 
+                               placeholder="••••••••"
+                               required>
+                        <div class="form-hint">
+                            💡 Usa una contraseña segura.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 3: Familiar / paciente -->
+            <div class="welcome-card form-section mb-4">
+                <div class="section-header mb-4">
+                    <div class="section-icon">👴</div>
+                    <h4>Familiar / paciente</h4>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="paciente_id" class="form-label fw-semibold">
+                            Selecciona al familiar/paciente ya registrado <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select form-select-lg" 
+                                id="paciente_id" 
+                                name="paciente_id" 
+                                required>
+                            <option value="">-- Selecciona un paciente --</option>
+                            {% for p in pacientes %}
+                                <option value="{{ p.id }}">
+                                    {{ p.nombre }}{% if p.cuarto %} (Habitación {{ p.cuarto }}){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-hint">
+                            💡 El paciente debe haber sido registrado previamente en la clínica.
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="relacion" class="form-label fw-semibold">
+                            Relación con el paciente <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="relacion" 
+                               name="relacion"
+                               placeholder="Ej: hijo, nieta, sobrina"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nota de campos requeridos -->
+            <div class="required-note mb-4">
+                <small>
+                    <span class="text-danger">*</span> Campos obligatorios
+                </small>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-grid gap-2 mb-5">
+                <button type="submit" class="btn btn-custom btn-lg">
+                    ✨ Crear cuenta
+                </button>
+                <a href="{{ url_for('pagina_principal') }}" class="btn btn-outline-custom">
+                    ← Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Icono del formulario */
+    .form-icon {
+        font-size: 4rem;
+        line-height: 1;
+        filter: drop-shadow(0 4px 15px rgba(102, 126, 234, 0.3));
+        animation: bounceIn 0.6s ease;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Secciones del formulario */
+    .form-section {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .section-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .section-header h4 {
+        color: #667eea;
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.3rem;
+    }
+
+    /* Estilos del formulario */
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .form-label {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label .text-danger {
+        font-weight: 700;
+    }
+
+    /* Hints del formulario */
+    .form-hint {
+        color: #718096;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Select mejorado */
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23667eea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    /* Nota de campos requeridos */
+    .required-note {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(220, 38, 38, 0.03) 100%);
+        border-left: 4px solid #ef4444;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .required-note small {
+        color: #4a5568;
+        font-weight: 600;
+    }
+
+    /* Alert personalizado */
+    .custom-alert {
+        border-radius: 15px;
+        border: none;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        border-left: 4px solid #ef4444;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-icon {
+            font-size: 3rem;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
